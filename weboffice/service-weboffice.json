@@ -1,0 +1,147 @@
+{
+    "main": {
+        "SERVICE_NAME": "weboffice",
+        "DOMAIN": "#DOMAIN"
+    },
+    "containers": [
+        {
+            "IMAGE": "alpine:latest",
+            "UPDATE": "true",
+            "NAME": "weboffice-init",
+            "NETWORK": "host",
+            "MEMORY": "64M",
+            "VOLUMES": [
+                {
+                    "SOURCE": "USER_DATA",
+                    "DEST": "/etc/user/data",
+                    "TYPE": "rw"
+                },
+                {
+                    "SOURCE": "SYSTEM_DATA",
+                    "DEST": "/etc/system/data",
+                    "TYPE": "rw"
+                },
+                {
+                    "SOURCE": "SYSTEM_LOG",
+                    "DEST": "/etc/system/log",
+                    "TYPE": "rw"
+                }
+            ],
+            "EXTRA": "--rm",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "ENTRYPOINT": "sh -c",
+            "CMD": "mkdir -p /etc/user/data/weboffice/db mkdir -p /etc/user/data/weboffice/upload && mkdir -p /etc/system/log/weboffice/db",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "mariadb:11.4",
+            "NAME": "webofficemysql-db",
+            "MEMORY": "512M",
+            "NETWORK": "weboffice-net",
+            "SELECTOR": "weboffice-db",
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/weboffice/upload",
+                    "DEST": "/tmp/mysql",
+                    "TYPE": "rw"
+                },
+                {
+                    "SOURCE": "/etc/user/data/weboffice/db",
+                    "DEST": "/var/lib/mysql",
+                    "TYPE": "rw"
+                },
+                {
+                    "SOURCE": "/etc/system/log/weboffice/db",
+                    "DEST": "/var/lib/mysql/mysql-bin",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "3306",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/weboffice/weboffice.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "registry.dev.format.hu/weboffice:5.6",
+            "NAME": "webofficeapache-app",
+            "MEMORY": "512M",
+            "NETWORK": "weboffice-net",
+            "SELECTOR": "webofficeapache-app",
+            "DNS": [
+                "core-dns"
+            ],
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/weboffice/upload",
+                    "DEST": "/var/www/weboffice/upload",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "8080",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/weboffice/weboffice.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": [
+                "firewall-weboffice-dns",
+                "firewall-weboffice-db",
+                "firewall-weboffice-webdav",
+                "domain-weboffice"
+            ]
+        },
+        {
+            "IMAGE": "registry.dev.format.hu/weboffice-webdav:7",
+            "NAME": "webofficewebdav-app",
+            "MEMORY": "512M",
+            "NETWORK": "weboffice-net",
+            "SELECTOR": "webofficewebdav-app",
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/weboffice/upload",
+                    "DEST": "/var/www/weboffice/upload",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "8009",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/weboffice/weboffice.json"
+            ],
+            "EXTRA": "--restart always --privileged",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": "null"
+        }
+    ]
+}
