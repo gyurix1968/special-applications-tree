@@ -1,4 +1,4 @@
-# default-applications-tree
+# special-applications
 
 You can add more application sections into applications-tree.json.
 You have to specify the application name and version. For example:
