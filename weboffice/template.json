@@ -9,7 +9,7 @@
             "details": "",
             "info": "Weboffice domain info",
             "description": "Domain",
-            "key": "WEBOFFICE_DOMAIN",
+            "key": "DOMAIN",
             "value": "",
             "required": "true"
         },
