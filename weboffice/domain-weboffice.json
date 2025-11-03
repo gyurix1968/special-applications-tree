@@ -26,7 +26,7 @@
                     "TARGET": "webofficeapache-app"
                 },
                 {
-                    "PORT": "80"
+                    "PORT": "8080"
                 },
                 {
                     "DOMAIN": "#DOMAIN"
