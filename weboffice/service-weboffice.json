@@ -38,6 +38,7 @@
         {
             "IMAGE": "mariadb:11.4",
             "NAME": "webofficemysql-db",
+            "UPDATE": "true",
             "MEMORY": "512M",
             "NETWORK": "weboffice-net",
             "SELECTOR": "weboffice-db",
@@ -78,6 +79,7 @@
         {
             "IMAGE": "safebox/weboffice:5.6",
             "NAME": "webofficeapache-app",
+            "UPDATE": "true",
             "MEMORY": "512M",
             "NETWORK": "weboffice-net",
             "SELECTOR": "webofficeapache-app",
@@ -117,6 +119,7 @@
         {
             "IMAGE": "safebox/weboffice-webdav:7",
             "NAME": "webofficewebdav-app",
+            "UPDATE": "true",
             "MEMORY": "512M",
             "NETWORK": "weboffice-net",
             "SELECTOR": "webofficewebdav-app",
