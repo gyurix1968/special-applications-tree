@@ -101,7 +101,7 @@
             "ENV_FILES": [
                 "/etc/user/secret/weboffice/weboffice.json"
             ],
-            "EXTRA": "--restart always",
+            "EXTRA": "--restart always --entrypoint=bash",
             "DEPEND": "null",
             "START_ON_BOOT": "false",
             "CMD": "null",
