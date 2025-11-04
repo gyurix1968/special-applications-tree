@@ -104,7 +104,7 @@
             "EXTRA": "--restart always --entrypoint=bash",
             "DEPEND": "null",
             "START_ON_BOOT": "false",
-            "CMD": "null",
+            "CMD": "sleep 86400",
             "PRE_START": "null",
             "POST_START": [
                 "firewall-weboffice-dns",
