@@ -110,6 +110,7 @@
                 "firewall-weboffice-dns",
                 "firewall-weboffice-db",
                 "firewall-weboffice-webdav",
+                "firewall-weboffice-apache",
                 "domain-weboffice"
             ]
         },
