@@ -76,7 +76,7 @@
             "POST_START": "null"
         },
         {
-            "IMAGE": "registry.dev.format.hu/weboffice:5.6",
+            "IMAGE": "safebox/weboffice:5.6",
             "NAME": "webofficeapache-app",
             "MEMORY": "512M",
             "NETWORK": "weboffice-net",
@@ -114,7 +114,7 @@
             ]
         },
         {
-            "IMAGE": "registry.dev.format.hu/weboffice-webdav:7",
+            "IMAGE": "safebox/weboffice-webdav:7",
             "NAME": "webofficewebdav-app",
             "MEMORY": "512M",
             "NETWORK": "weboffice-net",
