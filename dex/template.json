@@ -2,15 +2,41 @@
     "name": "DEX",
     "title": "Dex",
     "subtitle": "Identity management",
-    "description": "",
-    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNyIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTMwLjMzMzMgNDIuMjUyNlY0My4zMDQ0QzMwLjMzMzMgNDQuNzkzMSAyOS4xMzk0IDQ2IDI3LjY2NjcgNDZDMjcuMjA4NyA0NiAyNi43NTg1IDQ1Ljg4MDggMjYuMzU5MyA0NS42NTM4TDEwLjM1OTMgMzYuNTU1OUM5LjUxOTY4IDM2LjA3ODQgOSAzNS4xODAzIDkgMzQuMjA2NFYxNS43OTRDOSAxNC44MjAyIDkuNTE5NjggMTMuOTIyIDEwLjM1OTMgMTMuNDQ0NkwyNi4zNTkzIDQuMzQ2NjdDMjcuNjQyOSAzLjYxNjc3IDI5LjI2ODggNC4wNzY5OSAyOS45OTA4IDUuMzc0NTdDMzAuMjE1NCA1Ljc3ODA2IDMwLjMzMzMgNi4yMzMyMSAzMC4zMzMzIDYuNjk2MTZWNy43NDc4OEwzMi4yMzM3IDcuMTcxNTZDMzMuNjQ0NCA2Ljc0Mzc2IDM1LjEzMSA3LjU1Mjk2IDM1LjU1NDIgOC45Nzg5NEMzNS42Mjg4IDkuMjMwMjkgMzUuNjY2NyA5LjQ5MTIzIDM1LjY2NjcgOS43NTM1N1YxMC44NDc5TDM4LjAwMjYgMTAuNTUyOEMzOS40NjQgMTAuMzY4MSA0MC43OTY3IDExLjQxNiA0MC45Nzk0IDEyLjg5MzJDNDAuOTkzMiAxMy4wMDQyIDQxIDEzLjExNTggNDEgMTMuMjI3NlYzNi43NzI4QzQxIDM4LjI2MTcgMzkuODA2MSAzOS40Njg2IDM4LjMzMzMgMzkuNDY4NkMzOC4yMjI3IDM5LjQ2ODYgMzguMTEyMyAzOS40NjE2IDM4LjAwMjYgMzkuNDQ3N0wzNS42NjY3IDM5LjE1MjZWNDAuMjQ3QzM1LjY2NjcgNDEuNzM1NyAzNC40NzI3IDQyLjk0MjYgMzMgNDIuOTQyNkMzMi43NDA1IDQyLjk0MjYgMzIuNDgyMyA0Mi45MDQzIDMyLjIzMzcgNDIuODI4OUwzMC4zMzMzIDQyLjI1MjZaTTMwLjMzMzMgMzkuNDM4MkwzMyA0MC4yNDdWMjUuMDAwM1Y5Ljc1MzU3TDMwLjMzMzMgMTAuNTYyMlYzOS40MzgyWk0zNS42NjY3IDEzLjU2NDZWMzYuNDM2TDM4LjMzMzMgMzYuNzcyOFYxMy4yMjc2TDM1LjY2NjcgMTMuNTY0NlpNMTEuNjY2NyAxNS43OTRWMzQuMjA2NEwyNy42NjY3IDQzLjMwNDRWNi42OTYxNkwxMS42NjY3IDE1Ljc5NFpNMTQuMzMzMyAxNy41ODcxTDE3IDE2LjIzOTJWMzMuNzYxMkwxNC4zMzMzIDMyLjQxMzNWMTcuNTg3MVoiIGZpbGw9ImJsYWNrIi8+Cjwvc3ZnPgo=",
+    "description": "Dex is an OpenID Connect (OIDC) identity provider that manages authentication and authorization for other applications, with a web-based admin UI for managing OIDC clients.",
+    "icon": "data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgMTA5Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzQ0OWZkODt9LmNscy0ye2ZpbGw6I2YwNGQ1Yzt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNODguMzQ1LDUxLjU3NGEyNS4xOTYyNCwyNS4xOTYyNCwwLDAsMCwxNC4xNzUtMTguNTNBNTAuOTUxMTQsNTAuOTUxMTQsMCwwLDAsNzAuMDk0LDQuODUxYTM4LjQ1MzcsMzguNDUzNywwLDAsMSw2Ljc3MSwyNC4xN0EzMi42MjcyNSwzMi42MjcyNSwwLDAsMSw4OC4zNDUsNTEuNTc0Wk0yNy4yNywzOC41NDJBMjUuMTg0MywyNS4xODQzLDAsMCwwLDUuNDEyLDQ2LjU5Niw1MC45NTc2Miw1MC45NTc2MiwwLDAsMCwxOC4wOTksODguMTU4LDM4Ljg5NzcyLDM4Ljg5NzcyLDAsMCwxLDI0LjkzLDYzLjY3NSwzMi42MSwzMi42MSwwLDAsMSwyNy4yNywzOC41NDJabTUuNzQsMzguMzg2YTI1LjIxNzE4LDI1LjIxNzE4LDAsMCwwLDMuNjQyLDI0LjIxNSw1MS4wNjMxMyw1MS4wNjMxMywwLDAsMCwzOC42NDMtLjAzNUEzOC40NjcsMzguNDY3LDAsMCwxLDU1LjQwOCw4Ni4zNzcsMzIuNDkzMjMsMzIuNDkzMjMsMCwwLDEsMzMuMDEsNzYuOTI4Wk02My4xMjIsMjIuMjAyQTI1LjIwMTI2LDI1LjIwMTI2LDAsMCwwLDQ3Ljg5MiwzLjQ3LDUxLjEzMzUxLDUxLjEzMzUxLDAsMCwwLDEyLjc2LDI2LjYzMWEzOC43ODUsMzguNzg1LDAsMCwxLDI0LjUyOS42MzlBMzIuMjc4NTIsMzIuMjc4NTIsMCwwLDEsNjMuMTIyLDIyLjIwMlpNODUuODkxLDY2LjQ1N2EzMi40MDM1NCwzMi40MDM1NCwwLDAsMS0xNS42NzgsMTYuNjEsMjUuMzcwNywyNS4zNzA3LDAsMCwwLDIyLjg1Miw1LjgzNCw1MS4xMTM0OSw1MS4xMTM0OSwwLDAsMCwxMy45LTM1LjAwOUEzOC42NjMxNSwzOC42NjMxNSwwLDAsMSw4NS44OTEsNjYuNDU3WiIvPjxjaXJjbGUgY2xhc3M9ImNscy0yIiBjeD0iNTYuMDM1IiBjeT0iNTMuODkyIiByPSIxNS45NzIiLz48L3N2Zz4=",
     "fields": [
+        {
+            "description": "Domain",
+            "key": "DOMAIN",
+            "value": "",
+            "required": "true",
+            "info": "Dex admin domain info"
+        },
+        {
+            "description": "Admin username",
+            "key": "DEX_ADMIN_USERNAME",
+            "value": "admin",
+            "required": "true"
+        },
+        {
+            "description": "Admin email (used as login)",
+            "key": "DEX_ADMIN_EMAIL",
+            "value": "admin",
+            "required": "true"
+        },
+        {
+            "description": "Admin password",
+            "key": "DEX_ADMIN_PASSWORD",
+            "value": "",
+            "required": "true",
+            "type": "password"
+        },
         {
             "description": "Secret key",
             "key": "SESSION_SECRET",
             "value": "",
             "required": "true",
-            "generated": "openssl|hex|32"
+            "generated": "random|sha256|32"
         },
         {
             "description": "Postgres database name",
@@ -34,22 +60,11 @@
             "generated": "random|md5|12"
         },
         {
-            "description": "Postgres root user password",
-            "key": "DB_ROOT_PASSWORD",
-            "value": "",
+            "description": "TOTP two-factor authentication (false/true)",
+            "key": "ENABLE_2FA",
+            "value": "false,true",
             "required": "true",
-            "generated": "random|sha256|20"
-        },
-        {
-            "description": "Domain:",
-            "key": "DOMAIN",
-            "value": "",
-            "required": "true"
-        },
-        {
-            "description": "Slack client secret",
-            "key": "SLACK_CLIENT_SECRET",
-            "value": "",
+            "type": "select",
             "advanced": "true"
         }
     ]

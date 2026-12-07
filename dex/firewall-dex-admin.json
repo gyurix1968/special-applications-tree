@@ -5,7 +5,8 @@
     },
     "containers": [
         {
-            "IMAGE": "safebox/firewall",
+            "IMAGE": "safebox/firewall:latest",
+            "UPDATE": "true",
             "NAME": "firewall",
             "MEMORY": "64M",
             "NETWORK": "host",
@@ -49,19 +50,19 @@
                     "CHAIN": "DOCKER-USER"
                 },
                 {
-                    "SOURCE": "outline-app"
+                    "SOURCE": "smarthostbackend"
                 },
                 {
-                    "TARGET": "smtp"
+                    "TARGET": "dexapp-admin"
                 },
                 {
                     "TYPE": "tcp"
                 },
                 {
-                    "TARGET_PORT": "25"
+                    "TARGET_PORT": "9000"
                 },
                 {
-                    "COMMENT": "smtp for openproject"
+                    "COMMENT": "proxy for dex admin"
                 }
             ],
             "EXTRA": "--privileged --rm",

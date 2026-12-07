@@ -17,6 +17,9 @@
                     "TYPE": "rw"
                 }
             ],
+            "ENV_FILES": [
+                "/etc/user/secret/dex/dex.json"
+            ],
             "EXTRA": "--rm",
             "DEPEND": "null",
             "START_ON_BOOT": "false",
@@ -56,19 +59,24 @@
             "POST_START": "null"
         },
         {
-            "IMAGE": "dexidp/dex:latest",
+            "IMAGE": "dexidp/dex:latest-alpine",
             "UPDATE": "true",
             "NAME": "dexapp-app",
+            "MEMORY": "256M",
+            "NETWORK": "dex-net",
             "SELECTOR": "dexapp",
+            "DNS": [
+                "core-dns"
+            ],
             "VOLUMES": [
                 {
                     "SOURCE": "/etc/user/data/dex/data/config.yaml",
                     "DEST": "/etc/dex/config.yaml",
                     "TYPE": "ro"
                 },
-                                {
+                {
                     "SOURCE": "/etc/user/data/dex/data/certs",
-                    "DEST": "/etc/dex/certs",
+                    "DEST": "/etc/user/data/dex/data/certs",
                     "TYPE": "ro"
                 }
             ],
@@ -84,52 +92,30 @@
                     "TYPE": "tcp"
                 }
             ],
-            "ENVS": [
-                {
-                    "URL": "https://#DOMAIN"
-                },
-                {
-                    "PORT": 3000
-                },
-                {
-                    "COLLABORATION_URL": ""
-                },
-                {
-                    "FILE_STORAGE": "local"
-                },
-                {
-                    "FILE_STORAGE_LOCAL_ROOT_DIR": "/var/lib/dex/data"
-                },
-                {
-                    "FILE_STORAGE_UPLOAD_MAX_SIZE": 262144000
-                },
-                {
-                    "PGSSLMODE": "disable"
-                }
-            ],
             "ENV_FILES": [
                 "/etc/user/secret/dex/dex.json"
             ],
             "EXTRA": "--restart always",
-            "DEPEND": [],
+            "DEPEND": "null",
             "START_ON_BOOT": "false",
             "CMD": "null",
             "PRE_START": "null",
-            "POST_START":[
-                "firewall-dexapp",
-                "domain-dexapp"
+            "POST_START": [
+                "firewall-dex",
+                "domain-dex"
             ]
         },
         {
             "IMAGE": "safebox/dex-admin:latest",
             "UPDATE": "true",
             "NAME": "dexapp-admin",
+            "MEMORY": "256M",
             "NETWORK": "dex-net",
             "SELECTOR": "dexadmin",
             "VOLUMES": [
                 {
-                    "SOURCE": "/etc/user/data/dex/data/config.yaml",
-                    "DEST": "/etc/dex/config.yaml",
+                    "SOURCE": "/etc/user/data/dex/data/certs",
+                    "DEST": "/etc/user/data/dex/data/certs",
                     "TYPE": "ro"
                 }
             ],
@@ -139,42 +125,18 @@
                     "DEST": "9000",
                     "TYPE": "tcp"
                 }
-
-            ],
-            "ENVS": [
-                {
-                    "URL": "https://#DOMAIN"
-                },
-                {
-                    "PORT": 9000
-                },
-                {
-                    "COLLABORATION_URL": ""
-                },
-                {
-                    "FILE_STORAGE": "local"
-                },
-                {
-                    "FILE_STORAGE_LOCAL_ROOT_DIR": "/var/lib/dex/data"
-                },
-                {
-                    "FILE_STORAGE_UPLOAD_MAX_SIZE": 262144000
-                },
-                {
-                    "PGSSLMODE": "disable"
-                }
             ],
             "ENV_FILES": [
                 "/etc/user/secret/dex/dex.json"
             ],
             "EXTRA": "--restart always",
-            "DEPEND": [],
+            "DEPEND": "null",
             "START_ON_BOOT": "false",
             "CMD": "null",
             "PRE_START": "null",
             "POST_START": [
-                "firewall-dexadmin",
-                "domain-dexadmin"
+                "firewall-dex-admin",
+                "domain-dex-admin"
             ]
         }
     ]

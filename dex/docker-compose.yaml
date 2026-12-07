@@ -1,0 +1,106 @@
+services:
+  # One-shot init container: generates .env, TLS certificates and the dex
+  # config from the environment so the other services start with a complete
+  # configuration. Mounts the project directory and exits once done.
+  dex-init:
+    image: safebox/dex-init:latest
+    container_name: dex-init
+    restart: "no"
+    environment:
+      DEX_PUBLIC_URL: ${DEX_PUBLIC_URL:-http://localhost:5556/dex}
+      DEX_INTERNAL_URL: ${DEX_INTERNAL_URL:-http://localhost:5556/dex}
+      APP_URL: ${APP_URL:-http://localhost:9000}
+      APP_PORT: ${APP_PORT:-9000}
+      APP_NAME: ${APP_NAME:-Dex Admin}
+      DEX_ADMIN_USERNAME: ${DEX_ADMIN_USERNAME:-admin}
+      DEX_ADMIN_EMAIL: ${DEX_ADMIN_EMAIL:-admin}
+      DEX_ADMIN_PASSWORD: ${DEX_ADMIN_PASSWORD:-admin}
+      DEX_ADMIN_USERID: ${DEX_ADMIN_USERID:-}
+      PG_HOST: ${PG_HOST:-postgres}
+      PG_PORT: ${PG_PORT:-5432}
+      PG_USER: ${PG_USER:-dex}
+      PG_PASSWORD: ${PG_PASSWORD:-dex_secret}
+      PG_DATABASE: ${PG_DATABASE:-dex}
+      SESSION_SECRET: ${SESSION_SECRET:-dex-admin-ui-secret-change-me}
+      ENABLE_2FA: ${ENABLE_2FA:-true}
+      CERT_SANS: "${CERT_SANS:-DNS:dex DNS:localhost IP:127.0.0.1}"
+      UPDATE: ${UPDATE:-false}
+    volumes:
+      - dex:/etc/user/data/dex/
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: dex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_USER:-dex}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-dex_secret}
+      POSTGRES_DB: ${PG_DATABASE:-dex}
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-dex}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dex:
+    image: dexidp/dex:latest-alpine
+    container_name: dex-server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      dex-init:
+        condition: service_completed_successfully
+    ports:
+      - "5556:5556"   # OIDC HTTP endpoint
+      - "5557:5557"   # gRPC admin API
+    volumes:
+      # Same named volume dex-init writes to; setup.sh keeps everything under
+      # /etc/user/data/dex/data (config.yaml + certs/), mounted here as-is.
+      - dex:/etc/user/data/dex:ro
+    command: ["dex", "serve", "/etc/user/data/dex/data/config.yaml"]
+
+  dex-admin-ui:
+    image: safebox/dex-admin:latest
+    container_name: dex-admin-ui
+    restart: unless-stopped
+    depends_on:
+      dex:
+        condition: service_started
+      dex-init:
+        condition: service_completed_successfully
+    ports:
+      - "${APP_PORT:-9000}:9000"   # Admin web UI
+    volumes:
+      - dex:/etc/user/data/dex:ro
+    environment:
+      # Dex connection
+      DEX_GRPC_ADDR: "dex:5557"
+      DEX_GRPC_CA: "/etc/user/data/dex/data/certs/grpc-cert.pem"
+      DEX_PUBLIC_URL: ${DEX_PUBLIC_URL:-http://localhost:5556/dex}
+      DEX_INTERNAL_URL: ${DEX_INTERNAL_URL:-http://localhost:5556/dex}
+      APP_URL: ${APP_URL:-http://localhost:9000}
+      # PostgreSQL
+      PG_HOST: ${PG_HOST:-postgres}
+      PG_PORT: ${PG_PORT:-5432}
+      PG_USER: ${PG_USER:-dex}
+      PG_PASSWORD: ${PG_PASSWORD:-dex_secret}
+      PG_DATABASE: ${PG_DATABASE:-dex}
+      # Session
+      SESSION_SECRET: ${SESSION_SECRET:-dex-admin-ui-secret-change-me}
+      # Admin credentials (for auto-creating admin-ui client)
+      DEX_ADMIN_USERNAME: ${DEX_ADMIN_USERNAME:-admin}
+      DEX_ADMIN_EMAIL: ${DEX_ADMIN_EMAIL:-admin}
+      DEX_ADMIN_PASSWORD: ${DEX_ADMIN_PASSWORD:-admin}
+      # 2FA configuration
+      ENABLE_2FA: ${ENABLE_2FA:-true}
+      APP_NAME: ${APP_NAME:-Dex Admin}
+      PORT: "9000"
+
+volumes:
+  postgres_data:
+  dex:

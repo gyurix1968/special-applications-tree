@@ -1,6 +1,6 @@
 {
     "main": {
-        "SERVICE_NAME": "outline",
+        "SERVICE_NAME": "dex",
         "DOMAIN": "#DOMAIN"
     },
     "containers": [
@@ -23,10 +23,10 @@
                     "PROXY": "smarthostloadbalancer"
                 },
                 {
-                    "TARGET": "outline-app"
+                    "TARGET": "dexapp-app"
                 },
                 {
-                    "PORT": "3000"
+                    "PORT": "5556"
                 },
                 {
                     "DOMAIN": "#DOMAIN"

@@ -5,7 +5,8 @@
     },
     "containers": [
         {
-            "IMAGE": "safebox/firewall",
+            "IMAGE": "safebox/firewall:latest",
+            "UPDATE": "true",
             "NAME": "firewall",
             "MEMORY": "64M",
             "NETWORK": "host",
@@ -52,16 +53,16 @@
                     "SOURCE": "smarthostbackend"
                 },
                 {
-                    "TARGET": "outline-app"
+                    "TARGET": "dexapp-app"
                 },
                 {
                     "TYPE": "tcp"
                 },
                 {
-                    "TARGET_PORT": "3000"
+                    "TARGET_PORT": "5556"
                 },
                 {
-                    "COMMENT": "proxy for outline"
+                    "COMMENT": "proxy for dex"
                 }
             ],
             "EXTRA": "--privileged --rm",
