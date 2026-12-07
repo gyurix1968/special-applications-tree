@@ -102,8 +102,7 @@
             "CMD": "dex serve /etc/dex/config.yaml",
             "PRE_START": "null",
             "POST_START": [
-                "firewall-dex",
-                "domain-dex"
+                "firewall-dex"
             ]
         },
         {
@@ -137,7 +136,8 @@
             "PRE_START": "null",
             "POST_START": [
                 "firewall-dex-admin",
-                "domain-dex-admin"
+                "domain-dex-admin",
+                "domain-dex"
             ]
         }
     ]
