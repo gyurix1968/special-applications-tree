@@ -98,7 +98,8 @@
             "EXTRA": "--restart always",
             "DEPEND": "null",
             "START_ON_BOOT": "false",
-            "CMD": "null",
+            "ENTRYPOINT": "sh",
+            "CMD": "dex serve /etc/user/data/dex/data/config.yaml",
             "PRE_START": "null",
             "POST_START": [
                 "firewall-dex",
