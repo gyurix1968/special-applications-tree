@@ -53,7 +53,7 @@
                     "SOURCE": "smarthostbackend"
                 },
                 {
-                    "TARGET": "dexapp-admin"
+                    "TARGET": "dexadmin"
                 },
                 {
                     "TYPE": "tcp"

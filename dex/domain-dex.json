@@ -23,7 +23,7 @@
                     "PROXY": "smarthostloadbalancer"
                 },
                 {
-                    "TARGET": "dexapp-app"
+                    "TARGET": "dexapp"
                 },
                 {
                     "PORT": "5556"

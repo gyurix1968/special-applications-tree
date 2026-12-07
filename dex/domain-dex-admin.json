@@ -23,7 +23,7 @@
                     "PROXY": "smarthostloadbalancer"
                 },
                 {
-                    "TARGET": "dexapp-admin"
+                    "TARGET": "dexadmin"
                 },
                 {
                     "PORT": "9000"
