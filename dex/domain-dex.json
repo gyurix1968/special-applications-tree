@@ -31,8 +31,8 @@
                 {
                     "DOMAIN": "#DOMAIN"
                 },
-                                {
-                    "LOCATION": "dex"
+                {
+                    "LOCATION": "/dex"
                 },
                 {
                     "SMARTHOST_PROXY_PATH": "/smarthost-domains"
