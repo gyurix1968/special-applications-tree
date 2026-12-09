@@ -61,7 +61,7 @@
         },
         {
             "description": "TOTP two-factor authentication",
-            "key": "ENABLE_2FA",
+            "key": "ENABLE_TOTP",
             "value": "false,true",
             "required": "true",
             "type": "select",
