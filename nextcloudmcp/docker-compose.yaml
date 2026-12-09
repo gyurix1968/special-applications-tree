@@ -1,0 +1,75 @@
+# Standalone reference deployment of the Nextcloud MCP connector
+# (Login Flow v2 multi-user mode with Dex as IdP, PostgreSQL storage and
+# Qdrant-backed semantic search). The platform deployment is driven by
+# service-nextcloudmcp.json / nextcloudmcp-secret.json; this file documents
+# the exact same wiring for local or alternative hosts and builds the patched
+# image from this directory.
+#
+#   docker compose up -d --build
+#   curl -s http://127.0.0.1:8000/.well-known/oauth-protected-resource/mcp
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nextcloudmcp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-mcp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mcp_secret}
+      POSTGRES_DB: ${DB_NAME:-mcp}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mcp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nextcloud-mcp:
+    build: .
+    image: safebox/nextcloud-mcp-server:latest
+    container_name: nextcloudmcp-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["--transport", "streamable-http", "--oauth", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"          # production: expose via reverse proxy with TLS
+    environment:
+      # Nextcloud data leg (internal address is fine)
+      - NEXTCLOUD_HOST=${NEXTCLOUD_HOST:-https://nextcloud.example.com}
+      - MCP_DEPLOYMENT_MODE=login_flow
+
+      # Auth leg: Dex is the IdP
+      - OIDC_DISCOVERY_URL=${OIDC_DISCOVERY_URL:-https://dex.example.com/dex/.well-known/openid-configuration}
+      - NEXTCLOUD_OIDC_CLIENT_ID=${NEXTCLOUD_OIDC_CLIENT_ID:-nextcloud-mcp-server}
+      - NEXTCLOUD_OIDC_CLIENT_SECRET=${NEXTCLOUD_OIDC_CLIENT_SECRET:?set the Dex static client secret}
+      # Dex has a fixed scope vocabulary - never send per-app scopes upstream
+      - NEXTCLOUD_OIDC_SCOPES=openid profile email offline_access
+      # Dex cannot issue per-app scopes - scope-agnostic mode from the §2.1 patch
+      - OIDC_SKIP_SCOPE_CHECKS=true
+
+      # Public URLs (browser-reachable)
+      - NEXTCLOUD_MCP_SERVER_URL=${NEXTCLOUD_MCP_SERVER_URL:-http://localhost:8000}
+      - NEXTCLOUD_PUBLIC_ISSUER_URL=${DEX_URL:-https://dex.example.com/dex}
+      - NEXTCLOUD_PUBLIC_URL=${NEXTCLOUD_PUBLIC_URL:-https://nextcloud.example.com}
+
+      # Storage: PostgreSQL (encrypted app passwords, sessions, refresh tokens)
+      - DATABASE_URL=postgresql+psycopg://${DB_USER:-mcp}:${DB_PASSWORD:-mcp_secret}@postgres:5432/${DB_NAME:-mcp}?sslmode=prefer&connect_timeout=10
+      - TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY:?generate once: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"}
+
+      # Open WebUI OAuth client entry; the redirect URI must exactly equal
+      # <WEBUI_URL>/oauth/clients/mcp:<Connection ID>/callback
+      - ALLOWED_MCP_CLIENTS=${ALLOWED_MCP_CLIENTS:-openwebui|https://webui.example.com/oauth/clients/mcp:nextcloud/callback}
+
+      # Semantic search: existing Qdrant + the model API the Open WebUI
+      # environment already uses for embeddings
+      - ENABLE_SEMANTIC_SEARCH=${ENABLE_SEMANTIC_SEARCH:-true}
+      - QDRANT_URL=${QDRANT_URL:-http://qdrant:6333}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:?any non-empty value; selects the OpenAI-compatible provider}
+      - OPENAI_EMBEDDING_MODEL=${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      # - OPENAI_BASE_URL=${OPENAI_BASE_URL}      # set when the API is not api.openai.com
+      # - MCP_DISABLED_TOOLS=${MCP_DISABLED_TOOLS} # e.g. keep write tools out
+
+volumes:
+  postgres_data:

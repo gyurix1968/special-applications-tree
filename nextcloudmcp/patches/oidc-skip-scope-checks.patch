@@ -1,0 +1,71 @@
+--- a/nextcloud_mcp_server/config.py
++++ b/nextcloud_mcp_server/config.py
+@@ -1256,6 +1256,11 @@
+     oidc_resource_server_id: str | None = None
+     oidc_token_type: str = "Bearer"  # NEXTCLOUD_OIDC_TOKEN_TYPE
+     oidc_scopes: str = ""  # NEXTCLOUD_OIDC_SCOPES (space-separated)
++    # Scope-agnostic authorization for IdPs with a fixed scope vocabulary
++    # (e.g. Dex): their access tokens carry no per-app scope claim, so when
++    # enabled the per-app scope ceiling becomes the verified OAuth identity
++    # itself. Disabled by default; enable only for such IdPs.
++    skip_scope_checks: bool = False  # OIDC_SKIP_SCOPE_CHECKS
+ 
+     # OIDC discovery startup resilience. Discovery runs synchronously at boot
+     # and is fatal on failure; on a freshly-scheduled pod the egress path (e.g.
+@@ -2391,6 +2396,7 @@
+     "oidc_client_secret": "NEXTCLOUD_OIDC_CLIENT_SECRET",
+     "oidc_token_type": "NEXTCLOUD_OIDC_TOKEN_TYPE",
+     "oidc_scopes": "NEXTCLOUD_OIDC_SCOPES",
++    "skip_scope_checks": "OIDC_SKIP_SCOPE_CHECKS",
+ }
+ 
+ # Derived fields with no env var of their own, so there is nothing to map:
+--- a/nextcloud_mcp_server/auth/scope_authorization.py
++++ b/nextcloud_mcp_server/auth/scope_authorization.py
+@@ -24,7 +24,12 @@
+ # users, creating a circular dependency.
+ IDENTITY_ONLY_SCOPES: frozenset[str] = frozenset({"openid", "profile", "email"})
+ 
++# Every scope declared by a @require_scopes-decorated tool at import time.
++# Used by the Dex scope-agnostic mode (OIDC_SKIP_SCOPE_CHECKS) to reconstruct
++# the full per-app scope ceiling without an MCPServer instance.
++_REGISTERED_SCOPES: set[str] = set()
+ 
++
+ class ScopeAuthorizationError(Exception):
+     """Raised when a request lacks required scopes."""
+ 
+@@ -108,6 +113,7 @@
+     def decorator(func: Callable) -> Callable:
+         # Store scope requirements as function metadata for dynamic filtering
+         func._required_scopes = list(required_scopes)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
++        _REGISTERED_SCOPES.update(required_scopes)
+ 
+         # Get function name for logging (works for any callable)
+         func_name = getattr(func, "__name__", repr(func))
+@@ -287,6 +293,14 @@
+ 
+             # Extract scopes from access token (strip resource prefix if configured)
+             token_scopes = _strip_resource_prefix(set(access_token.scopes or []))
++
++            if get_settings().skip_scope_checks:
++                # Dex tokens carry no scope claim; the verified identity is the
++                # authorization. Grant the full registered scope set so the
++                # per-tool checks below pass. Nextcloud ACLs and (optionally)
++                # stored app-password scopes still narrow what a call can do.
++                token_scopes = _REGISTERED_SCOPES | set(IDENTITY_ONLY_SCOPES)
++
+             required_scopes_set = set(required_scopes)
+ 
+             # Check if offline access is enabled
+@@ -444,6 +458,10 @@
+ 
+     scopes = set(access_token.scopes or [])
+     scopes = _strip_resource_prefix(scopes)
++    if get_settings().skip_scope_checks:
++        # Dex tokens carry no scope claim; the verified identity is the
++        # authorization. Expose every registered tool to identity-scope tokens.
++        scopes = _REGISTERED_SCOPES | set(IDENTITY_ONLY_SCOPES)
+     logger.info("✅ Extracted scopes from access token: %s", scopes)
+     return scopes
+ 
