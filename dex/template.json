@@ -60,7 +60,7 @@
             "generated": "random|md5|12"
         },
         {
-            "description": "TOTP two-factor authentication (false/true)",
+            "description": "TOTP two-factor authentication",
             "key": "ENABLE_2FA",
             "value": "false,true",
             "required": "true",

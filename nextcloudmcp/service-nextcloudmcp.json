@@ -1,0 +1,100 @@
+{
+    "main": {
+        "SERVICE_NAME": "nextcloudmcp",
+        "DOMAIN": "#DOMAIN"
+    },
+    "containers": [
+        {
+            "IMAGE": "alpine:latest",
+            "UPDATE": "true",
+            "NAME": "nextcloudmcp-init",
+            "NETWORK": "host",
+            "MEMORY": "64M",
+            "VOLUMES": [
+                {
+                    "SOURCE": "USER_DATA",
+                    "DEST": "/etc/user/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "EXTRA": "--rm",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "ENTRYPOINT": "sh -c",
+            "CMD": "mkdir -p /etc/user/data/nextcloudmcp/db && mkdir -p /etc/user/data/nextcloudmcp/app",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "postgres:17-alpine",
+            "UPDATE": "true",
+            "NAME": "nextcloudmcppostgres-db",
+            "MEMORY": "256M",
+            "NETWORK": "nextcloudmcp-net",
+            "SELECTOR": "nextcloudmcp-db",
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/nextcloudmcp/db",
+                    "DEST": "/var/lib/postgresql/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "5432",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/nextcloudmcp/nextcloudmcp.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "safebox/nextcloud-mcp-server:latest",
+            "UPDATE": "true",
+            "NAME": "nextcloudmcpapp-app",
+            "MEMORY": "512M",
+            "NETWORK": "nextcloudmcp-net",
+            "SELECTOR": "nextcloudmcpapp",
+            "DNS": [
+                "core-dns"
+            ],
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/nextcloudmcp/app",
+                    "DEST": "/app/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "8000",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/nextcloudmcp/nextcloudmcp.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "--transport streamable-http --oauth --port 8000",
+            "PRE_START": "null",
+            "POST_START": [
+                "firewall-nextcloudmcp-proxy",
+                "firewall-nextcloudmcp-db",
+                "firewall-nextcloudmcp-dns",
+                "firewall-nextcloudmcp-idp",
+                "domain-nextcloudmcp"
+            ]
+        }
+    ]
+}
