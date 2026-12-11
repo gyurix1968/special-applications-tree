@@ -13,13 +13,6 @@
             "info": "Public domain of the Nextcloud MCP server, e.g. mcp.example.com. Served by the reverse proxy with TLS; both user browsers and the Open WebUI backend reach the MCP endpoint at https://<domain>/mcp"
         },
         {
-            "description": "Nextcloud API URL",
-            "key": "NEXTCLOUD_HOST",
-            "value": "",
-            "required": "true",
-            "info": "Nextcloud URL as reachable from the MCP server container, e.g. https://nextcloud.example.com (an internal address is fine; only the MCP server connects to it)"
-        },
-        {
             "description": "Nextcloud public URL",
             "key": "NEXTCLOUD_PUBLIC_URL",
             "value": "",
@@ -45,24 +38,14 @@
             "key": "NEXTCLOUD_OIDC_CLIENT_SECRET",
             "value": "",
             "required": "true",
-            "generated": "random|sha256|32",
-            "type": "password",
-            "info": "Dex static client secret for the MCP server. Copy the generated value into the Dex static client 'nextcloud-mcp-server'"
+            "generated": "random|sha256|32"
         },
         {
             "description": "Token encryption key",
             "key": "TOKEN_ENCRYPTION_KEY",
             "value": "",
             "required": "true",
-            "type": "password",
             "info": "Fernet key that encrypts per-user app passwords and refresh tokens in PostgreSQL. Generate once with: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\" - never change it afterwards"
-        },
-        {
-            "description": "Open WebUI URL",
-            "key": "WEBUI_URL",
-            "value": "",
-            "required": "true",
-            "info": "Public base URL of Open WebUI, e.g. https://webui.example.com. Used to build the allowed OAuth client entry openwebui|<WEBUI_URL>/oauth/clients/mcp:<connection id>/callback"
         },
         {
             "description": "MCP connection ID",
@@ -93,10 +76,23 @@
             "generated": "random|md5|12"
         },
         {
+            "description": "Open WebUI URL",
+            "key": "WEBUI_URL",
+            "value": "",
+            "advanced": "true",
+            "info": "Public base URL of Open WebUI, e.g. https://webui.example.com. Used to build the allowed OAuth client entry openwebui|<WEBUI_URL>/oauth/clients/mcp:<connection id>/callback"
+        },
+        {
+            "description": "Nextcloud API URL",
+            "key": "NEXTCLOUD_HOST",
+            "value": "http://nextcloudnginx",
+            "advanced": "true",
+            "info": "Nextcloud URL as reachable from the MCP server container, e.g. https://nextcloud.example.com (an internal address is fine; only the MCP server connects to it)"
+        },
+        {
             "description": "Semantic search (RAG)",
             "key": "ENABLE_SEMANTIC_SEARCH",
             "value": "true,false",
-            "required": "true",
             "type": "select",
             "advanced": "true",
             "info": "Enable semantic search: each user's visible Nextcloud content is indexed into the existing Qdrant vector store in the background (refresh-token based) and queryable through the nc_semantic_search tool"
@@ -104,8 +100,7 @@
         {
             "description": "Qdrant URL",
             "key": "QDRANT_URL",
-            "value": "",
-            "required": "true",
+            "value": "http://openwebuiqdrant-app:6333",
             "advanced": "true",
             "info": "Existing Qdrant HTTP endpoint (port 6333), e.g. http://qdrant:6333. Collections are created automatically; unused when semantic search is off"
         },
@@ -113,7 +108,6 @@
             "description": "Embedding API key",
             "key": "OPENAI_API_KEY",
             "value": "",
-            "required": "true",
             "type": "password",
             "advanced": "true",
             "info": "API key of the OpenAI-compatible embedding API the Open WebUI environment already uses. Any non-empty value selects the OpenAI-compatible provider; use a placeholder (e.g. not-needed) if the endpoint needs no authentication"
@@ -122,7 +116,6 @@
             "description": "Embedding model",
             "key": "OPENAI_EMBEDDING_MODEL",
             "value": "text-embedding-3-small",
-            "required": "true",
             "advanced": "true",
             "info": "Embedding model served by the embedding API. Switching models creates a new Qdrant collection and re-indexes"
         },

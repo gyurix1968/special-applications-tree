@@ -53,16 +53,16 @@
                     "SOURCE": "nextcloudmcpapp-app"
                 },
                 {
-                    "TARGET": "nextcloudmcppostgres-db"
+                    "TARGET": "nextcloudnginx"
                 },
                 {
                     "TYPE": "tcp"
                 },
                 {
-                    "TARGET_PORT": "5432"
+                    "TARGET_PORT": "80"
                 },
                 {
-                    "COMMENT": "nextcloud mcp to database"
+                    "COMMENT": "nextcloud mcp to nextcloud"
                 }
             ],
             "EXTRA": "--privileged --rm",

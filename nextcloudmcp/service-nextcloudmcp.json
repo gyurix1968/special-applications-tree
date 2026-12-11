@@ -90,9 +90,11 @@
             "PRE_START": "null",
             "POST_START": [
                 "firewall-nextcloudmcp-proxy",
-                "firewall-nextcloudmcp-db",
                 "firewall-nextcloudmcp-dns",
                 "firewall-nextcloudmcp-idp",
+                "firewall-nextcloudmcp-nextcloud",
+                "firewall-nextcloudmcp-qdrant",
+                "firewall-nextcloudmcp-openwebui",
                 "domain-nextcloudmcp"
             ]
         }
