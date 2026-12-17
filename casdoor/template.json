@@ -13,6 +13,14 @@
             "info": "Public domain of the Nextcloud MCP server, e.g. mcp.example.com. Served by the reverse proxy with TLS; both user browsers and the Open WebUI backend reach the MCP endpoint at https://<domain>/mcp"
         },
         {
+            "description": "Init admin password",
+            "key": "INIT_ADMIN_PASSWORD",
+            "value": "",
+            "required": "true",
+            "type": "password",
+            "info": "Add the first time init admin password"
+        },
+        {
             "description": "Postgres database name",
             "key": "DB_NAME",
             "value": "",
