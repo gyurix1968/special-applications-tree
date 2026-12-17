@@ -12,14 +12,6 @@
             "required": "true",
             "info": "Public domain of the Nextcloud MCP server, e.g. mcp.example.com. Served by the reverse proxy with TLS; both user browsers and the Open WebUI backend reach the MCP endpoint at https://<domain>/mcp"
         },
-        
-        {
-            "description": "OIDC client secret",
-            "key": "NEXTCLOUD_OIDC_CLIENT_SECRET",
-            "value": "",
-            "required": "true",
-            "generated": "random|sha256|32"
-        },
         {
             "description": "Postgres database name",
             "key": "DB_NAME",
