@@ -69,7 +69,7 @@
             "VOLUMES": [
                 {
                     "SOURCE": "/etc/user/data/casdoor/app",
-                    "DEST": "/app/data",
+                    "DEST": "/conf",
                     "TYPE": "rw"
                 }
             ],
