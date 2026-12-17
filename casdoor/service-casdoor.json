@@ -1,0 +1,103 @@
+{
+    "main": {
+        "SERVICE_NAME": "casdoor",
+        "DOMAIN": "#DOMAIN"
+    },
+    "containers": [
+        {
+            "IMAGE": "alpine:latest",
+            "UPDATE": "true",
+            "NAME": "casdoor-init",
+            "NETWORK": "host",
+            "MEMORY": "64M",
+            "VOLUMES": [
+                {
+                    "SOURCE": "USER_DATA",
+                    "DEST": "/etc/user/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "EXTRA": "--rm",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "ENTRYPOINT": "sh -c",
+            "CMD": "mkdir -p /etc/user/data/casdoor/db && mkdir -p /etc/user/data/casdoor/app",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "postgres:17-alpine",
+            "UPDATE": "true",
+            "NAME": "casdoorpostgres-db",
+            "MEMORY": "256M",
+            "NETWORK": "casdoor-net",
+            "SELECTOR": "casdoor-db",
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/casdoor/db",
+                    "DEST": "/var/lib/postgresql/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "5432",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/casdoor/casdoor.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "casbin/casdoor:latest",
+            "UPDATE": "true",
+            "NAME": "casdoorapp-app",
+            "MEMORY": "512M",
+            "NETWORK": "casdoor-net",
+            "SELECTOR": "casdoorapp",
+            "DNS": [
+                "core-dns"
+            ],
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/casdoor/app",
+                    "DEST": "/app/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "8000",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/casdoor/casdoor.json"
+            ],
+            "ENVS": [
+                {
+                    "RUNNING_IN_DOCKER": "true"
+                }
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "-",
+            "PRE_START": "null",
+            "POST_START": [
+                "firewall-casdoor-dns",
+                "firewall-casdoor",
+                "domain-casdoor"
+            ]
+        }
+    ]
+}
