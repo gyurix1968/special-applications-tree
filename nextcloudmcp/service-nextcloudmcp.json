@@ -57,7 +57,7 @@
             "POST_START": "null"
         },
         {
-            "IMAGE": "safebox/nextcloud-mcp-server:latest",
+            "IMAGE": "ghcr.io/cbcoutinho/nextcloud-mcp-server:latest",
             "UPDATE": "true",
             "NAME": "nextcloudmcpapp-app",
             "MEMORY": "512M",
