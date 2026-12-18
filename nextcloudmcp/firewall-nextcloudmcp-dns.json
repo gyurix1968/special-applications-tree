@@ -50,7 +50,7 @@
                     "CHAIN": "DOCKER-USER"
                 },
                 {
-                    "SOURCE": "nextcloudmcpapp-app"
+                    "SOURCE": "nextcloudmcpapp"
                 },
                 {
                     "TARGET": "coredns"
