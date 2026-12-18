@@ -89,10 +89,9 @@
             "CMD": "--transport streamable-http --oauth --port 8000",
             "PRE_START": "null",
             "POST_START": [
-                "firewall-nextcloudmcp-proxy",
+                "firewall-nextcloudmcp",
                 "firewall-nextcloudmcp-dns",
                 "firewall-nextcloudmcp-idp",
-                "firewall-nextcloudmcp-lb",
                 "firewall-nextcloudmcp-nextcloud",
                 "firewall-nextcloudmcp-qdrant",
                 "firewall-nextcloudmcp-openwebui",
