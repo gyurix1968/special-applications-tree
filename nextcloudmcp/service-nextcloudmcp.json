@@ -92,6 +92,7 @@
                 "firewall-nextcloudmcp-proxy",
                 "firewall-nextcloudmcp-dns",
                 "firewall-nextcloudmcp-idp",
+                "firewall-nextcloudmcp-lb",
                 "firewall-nextcloudmcp-nextcloud",
                 "firewall-nextcloudmcp-qdrant",
                 "firewall-nextcloudmcp-openwebui",

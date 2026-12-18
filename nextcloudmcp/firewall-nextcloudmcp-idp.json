@@ -53,16 +53,16 @@
                     "SOURCE": "nextcloudmcpapp-app"
                 },
                 {
-                    "TARGET": "dexapp"
+                    "TARGET": "casdoorapp"
                 },
                 {
                     "TYPE": "tcp"
                 },
                 {
-                    "TARGET_PORT": "5556"
+                    "TARGET_PORT": "8000"
                 },
                 {
-                    "COMMENT": "nextcloud mcp to dex oidc idp"
+                    "COMMENT": "nextcloud mcp to casdoor oidc idp"
                 }
             ],
             "EXTRA": "--privileged --rm",
