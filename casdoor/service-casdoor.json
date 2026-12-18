@@ -60,7 +60,7 @@
             "IMAGE": "casbin/casdoor:latest",
             "UPDATE": "true",
             "NAME": "casdoorapp-app",
-            "MEMORY": "512M",
+            "MEMORY": "1024M",
             "NETWORK": "casdoor-net",
             "SELECTOR": "casdoorapp",
             "DNS": [

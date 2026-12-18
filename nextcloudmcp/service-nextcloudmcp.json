@@ -60,7 +60,7 @@
             "IMAGE": "ghcr.io/cbcoutinho/nextcloud-mcp-server:latest",
             "UPDATE": "true",
             "NAME": "nextcloudmcpapp-app",
-            "MEMORY": "512M",
+            "MEMORY": "1024M",
             "NETWORK": "nextcloudmcp-net",
             "SELECTOR": "nextcloudmcpapp",
             "DNS": [
