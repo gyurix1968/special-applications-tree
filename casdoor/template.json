@@ -40,6 +40,13 @@
             "value": "",
             "required": "true",
             "generated": "random|md5|12"
+        },
+        {
+            "description": "Postgres root user password",
+            "key": "POSTGRES_ROOT_PASSWORD",
+            "value": "",
+            "required": "true",
+            "generated": "random|sha256|20"
         }
     ]
 }
