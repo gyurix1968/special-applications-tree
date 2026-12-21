@@ -22,7 +22,7 @@
         {
             "description": "Identity provider issuer URL",
             "key": "IDP_ISSUER_URL",
-            "value": "https://id.test.fat.hu",
+            "value": "",
             "required": "true",
             "info": "Casdoor issuer URL, e.g. https://id.test.fat.hu. Users authenticate against this IdP; OIDC discovery is derived from it (<IDP_ISSUER_URL>/.well-known/openid-configuration) and JWT issuers are validated against it. Keep it identical to the IdP that signs in Nextcloud users so every user has one identity across all applications"
         },
