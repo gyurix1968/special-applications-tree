@@ -94,7 +94,6 @@
                 "firewall-nextcloudmcp-idp",
                 "firewall-nextcloudmcp-nextcloud",
                 "firewall-nextcloudmcp-qdrant",
-                "firewall-nextcloudmcp-openwebui",
                 "domain-nextcloudmcp"
             ]
         }

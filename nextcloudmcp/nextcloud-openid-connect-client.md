@@ -231,56 +231,45 @@ local user automatically: its Nextcloud user ID is the Casdoor user ID (the
 
 ## 7. Set the Open WebUI environment variables
 
-## **Open WebUI – OAuth / OIDC configuration summary**
+The Open WebUI app reads its OAuth/OIDC configuration from environment
+variables. Every key below is verified against the Open WebUI source
+(`backend/open_webui/env.py`, `backend/open_webui/config.py`, latest stable
+`v0.14.3`) and the official environment-variable reference
+(`docs.openwebui.com/reference/env-configuration`); all names are exact.
+Several keys repeat the built-in defaults; they are kept anyway so the
+configuration is explicit and does not silently change with new defaults.
 
-This is the guidance how to complete the OpenWebUI openID authentications settings.
-At the first you need to login with administrator roles. Then navigate to Settings at the left bottom corner. Then select the **System** -> **Authentication**. 
-Navigate to the OAuth/OIDC authentication settings for Open WebUI, configured to use **Safebox Authenticator** as the identity provider.
+| Variable                           | Value for this deployment                                                      | Note                                                                                                                                                                 |
+|------------------------------------|--------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `WEBUI_URL`                        | `https://openwebui.test.fat.hu`                                                | Public Open WebUI address, no trailing slash; see the note below                                                                                                     |
+| `ENABLE_OAUTH_SIGNUP`              | `true`                                                                         | Default is `false`. Required here because this deployment hardcodes `ENABLE_SIGNUP=false`                                                                            |
+| `OAUTH_CLIENT_ID`                  | the Client ID copied from the Casdoor application `openwebui` in section 6     |                                                                                                                                                                      |
+| `OAUTH_CLIENT_SECRET`              | the Client secret copied from the Casdoor application `openwebui` in section 6 |                                                                                                                                                                      |
+| `OPENID_PROVIDER_URL`              | `https://id.test.fat.hu/.well-known/openid-configuration`                      | Casdoor's OIDC discovery endpoint                                                                                                                                    |
+| `OAUTH_PROVIDER_NAME`              | `Casdoor`                                                                      | Label of the login button ("Continue with Casdoor"); without it the button shows the default `SSO`                                                                   |
+| `OAUTH_SCOPES`                     | `openid email profile`                                                         | Space-separated; `openid` and `email` are required. This equals the default                                                                                          |
+| `OAUTH_TOKEN_ENDPOINT_AUTH_METHOD` | `client_secret_post`                                                           | Casdoor expects the client credentials in the request body; the library default (`client_secret_basic`) would send an HTTP Basic header                              |
+| `WEBUI_SESSION_COOKIE_SAME_SITE`   | `lax`                                                                          | Allowed values `lax` / `strict` / `none`. `lax` is the default and the right choice for OAuth: `strict` can break the login redirect, `none` is a security downgrade |
+| `WEBUI_AUTH_COOKIE_SAME_SITE`      | `lax`                                                                          | Falls back to `WEBUI_SESSION_COOKIE_SAME_SITE` when unset (redundant, kept explicit)                                                                                 |
+| `WEBUI_SESSION_COOKIE_SECURE`      | `true`                                                                         | Default is `false`; `true` is correct for this HTTPS deployment                                                                                                      |
+| `WEBUI_AUTH_COOKIE_SECURE`         | `true`                                                                         | Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset (redundant, kept explicit); current versions also set `Secure` automatically on HTTPS requests                |
 
-### **1. Currently configured settings**
+> `WEBUI_URL` is a persistent setting in current versions: Open WebUI saves it
+> to the database on first start (`webui.url`), so changing only the
+> environment variable later has no effect. Change it in **Settings → General**,
+> or set `ENABLE_PERSISTENT_CONFIG=false`.
 
-| Setting                 | Configured value                                          |
-| ----------------------- | --------------------------------------------------------- |
-| OAuth / OIDC            | Enabled                                                   |
-| Provider Name           | Safebox Authenticator                                     |
-| Provider URL            | `https://id.test.fat.hu/.well-known/openid-configuration` |
-| Client ID               | `openwebui`                                               |
-| Client Secret           | Configured (masked)                                       |
-| Redirect URI            | `https://openwebui.test.fat.hu/oauth/oidc/callback`       |
-| Scopes                  | `openid email profile`                                    |
-| Email Claim             | `email`                                                   |
-| Username Claim          | `name`                                                    |
-| Picture Claim           | `picture`                                                 |
-| Sub Claim               | `sub`                                                     |
-| OAuth Signup            | Enabled                                                   |
-| Merge Accounts by Email | Disabled                                                  |
-| Auto Redirect           | Disabled                                                  |
+Notes:
 
-### **2. Settings requiring attention**
-
-Based on the screenshot, the following settings should be reviewed or completed:
-
-| Setting                 | Current status                       | Recommendation                                                                                                  |
-| ----------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Allowed Domains         | Not visible                          | Define which email domains are permitted to authenticate.                                                    |
-| Merge Accounts by Email | Disabled                             | Enable if existing local accounts should be linked to OAuth accounts with matching email addresses.             |
-| Auto Redirect           | Disabled                             | Enable if users should be redirected automatically to Safebox Authenticator instead of choosing a login method. |
-
-### **3. Important considerations**
-
-- **Allowed Domains:** Decide whether authentication should be restricted to specific email domains or available to all users.
-- **Merge Accounts by Email:** Consider enabling this to avoid duplicate accounts when existing users switch to OIDC authentication. Only do this if email identity and verification are trusted.
-- **Auto Redirect:** Optional, depending on whether Open WebUI should offer alternative login methods.
-
-### **4. Operational requirement**
-
-The screenshot explicitly states:
-
-> Restart all Open WebUI instances to apply changes to the provider connection settings.
-
-Therefore, after completing or modifying the configuration, restart all Open WebUI instances.
-
-**Conclusion:** The essential OAuth/OIDC configuration appears to be populated. The main outstanding item to verify is the **Allowed Domains** configuration, which is cut off in the screenshot. The other three settings are optional and depend on the intended authentication and account-management policy.
+- Boolean values must be lower-case (`true` / `false`).
+- OAuth settings follow the environment on every start as long as
+  `ENABLE_OAUTH_PERSISTENT_CONFIG` is not `true` (its default is `false`) –
+  leave it unset so the values above stay authoritative.
+- Optional: `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` links Casdoor logins to
+  existing local accounts with the same email address; enable it only when
+  the provider's email identities are trusted.
+- After changing the environment, restart all Open WebUI instances (or
+  redeploy the `openwebuiapp` container) to apply the changes.
 
 ---
 

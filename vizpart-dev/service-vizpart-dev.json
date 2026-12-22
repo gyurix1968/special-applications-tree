@@ -1,0 +1,60 @@
+{
+    "main": {
+        "SERVICE_NAME": "vizpartdev",
+        "DOMAIN": "dev.vizpartingatlan.hu"
+    },
+    "containers": [
+        {
+            "IMAGE": "alpine:latest",
+            "UPDATE": "true",
+            "NAME": "vizpartdev-init",
+            "NETWORK": "host",
+            "MEMORY": "64M",
+            "VOLUMES": [
+                {
+                    "SOURCE": "USER_DATA",
+                    "DEST": "/etc/user/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "EXTRA": "--rm",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "ENTRYPOINT": "sh -c",
+            "CMD": "mkdir -p /etc/user/data/vizpartdev/db && mkdir -p /etc/user/data/vizpartdev/app",
+            "PRE_START": "null",
+            "POST_START": "null"
+        },
+        {
+            "IMAGE": "postgres:18-alpine",
+            "UPDATE": "true",
+            "NAME": "vizpartdevpostgres-db",
+            "MEMORY": "256M",
+            "NETWORK": "vizpartdev-net",
+            "SELECTOR": "vizpartdev-db",
+            "VOLUMES": [
+                {
+                    "SOURCE": "/etc/user/data/vizpartdev/db",
+                    "DEST": "/var/lib/postgresql/data",
+                    "TYPE": "rw"
+                }
+            ],
+            "PORTS": [
+                {
+                    "SOURCE": "null",
+                    "DEST": "5432",
+                    "TYPE": "tcp"
+                }
+            ],
+            "ENV_FILES": [
+                "/etc/user/secret/vizpartdev/vizpartdev.json"
+            ],
+            "EXTRA": "--restart always",
+            "DEPEND": "null",
+            "START_ON_BOOT": "false",
+            "CMD": "null",
+            "PRE_START": "null",
+            "POST_START": "null"
+        }
+    ]
+}
