@@ -21,7 +21,7 @@
         },
         {
             "description": "Identity provider issuer URL",
-            "key": "IDP_ISSUER_URL",
+            "key": "NEXTCLOUD_PUBLIC_ISSUER_URL",
             "value": "",
             "required": "true",
             "info": "Casdoor issuer URL, e.g. https://id.test.fat.hu. Users authenticate against this IdP; OIDC discovery is derived from it (<IDP_ISSUER_URL>/.well-known/openid-configuration) and JWT issuers are validated against it. Keep it identical to the IdP that signs in Nextcloud users so every user has one identity across all applications"
@@ -57,21 +57,21 @@
         },
         {
             "description": "Postgres database name",
-            "key": "DB_NAME",
+            "key": "POSTGRES_DB",
             "value": "",
             "required": "true",
             "generated": "time|md5|8"
         },
         {
             "description": "Postgres username",
-            "key": "DB_USER",
+            "key": "POSTGRES_USER",
             "value": "",
             "required": "true",
             "generated": "time|md5|8"
         },
         {
             "description": "Postgres password for user",
-            "key": "DB_PASSWORD",
+            "key": "POSTGRES_PASSWORD",
             "value": "",
             "required": "true",
             "generated": "random|md5|12"
