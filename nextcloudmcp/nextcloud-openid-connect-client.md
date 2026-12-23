@@ -377,7 +377,10 @@ Casdoor account from section 1 signing in everywhere.
    > `Nextcloud MCP` as the client id – makes Casdoor answer the login page
    > with **"Invalid client_id"**.
 
-   **Authentication tab**: all checkboxes unchecked.
+   **Authentication tab**: enable **Password** sign-in (the
+   "Enable password signin" switch – the login page and the backend both require
+   it); leave signup, code signin, WebAuthn, guest sign-in and everything else
+   **disabled**.
 
    **OIDC/OAuth tab**
 
@@ -391,11 +394,41 @@ Casdoor account from section 1 signing in everywhere.
    | Scopes / Custom scopes  | delete every row – both tables must stay empty                         |
    | Backchannel logout URL  | leave empty                                                            |
 
-   **UI Customization tab**: keep only `Password`.
+   **UI Customization tab** – two lists, and they do different jobs:
+
+   - **Signin methods** (this builds the **login** form): keep `Password`;
+     also keep `Username` and `Forgot password?` if the editor shows them (they
+     render the standard username + password fields); delete everything else –
+     **especially `Face ID`, which the platform fork pre-fills on every new
+     application**.
+   - **Signup items** (this builds the **registration** form): irrelevant here,
+     signup is disabled – leave the defaults.
+
+   > Classic trap: keeping only `Password` in the **signup items** does nothing
+   > for the login page, and a leftover `Face ID` in the signin methods makes
+   > the backend reject password logins with *"The login method: login with
+   > password is not enabled for the application"*.
 
 3. Click **Save**.
 4. Copy the Client ID and Client secret into the deployment variables
    `NEXTCLOUD_OIDC_CLIENT_ID` and `NEXTCLOUD_OIDC_CLIENT_SECRET`.
+5. Verify that Casdoor finds the application (this is the same API the login
+   page calls when a user opens the authorize URL):
+
+   ```bash
+   curl -sS 'https://id.test.fat.hu/api/get-app-login?clientId=nextcloud-mcp-server&type=code&responseType=code&redirectUri=https%3A%2F%2Fmcp.test.fat.hu%2Foauth%2Fcallback&scope=openid&state=selftest&nonce=selftest'
+   ```
+
+   Expected: `"status":"ok"` and JSON containing `"name":"nextcloud-mcp-server"`,
+   `"enablePassword": true`, and a `signinMethods` entry with `"name":"Password"`
+   (no `Face ID`). If it answers `"msg":"Invalid client_id"`, the application is
+   missing (or its Name differs) – the login page shows the same error to every
+   user and the Connect flow dies at hop 2 with **no error logs in Casdoor**
+   (this response is a normal `200` with an error body, nothing is logged).
+   Note that platform redeployments/re-seeds of Casdoor can silently drop
+   applications that were created manually – `nextcloud-mcp-server` is one of
+   them (the platform-seeded `openwebui` application survives, the manual ones
+   do not), so re-check this after every Casdoor update.
 
 ### 10.4 Create the MCP connection in Open WebUI
 
@@ -461,6 +494,7 @@ Casdoor account from section 1 signing in everywhere.
 |---|---|
 | OIDC discovery / token call fails from the MCP server | `NEXTCLOUD_VERIFY_SSL=false` for platform certificates; the MCP container must reach `https://id.test.fat.hu` (firewall rules `firewall-nextcloudmcp-idp` and `firewall-nextcloudmcp-lb`) |
 | Open WebUI connection fails with a client/redirect error | `ALLOWED_MCP_CLIENTS` must be exactly `openwebui|https://openwebui.test.fat.hu/oauth/clients/mcp:nextcloud/callback` – check `WEBUI_URL` and `MCP_CONNECTION_ID` and that the Open WebUI connection ID is `nextcloud` |
+| MCP server log shows `GET /authorize` (or `POST /token`) **404** when clicking Connect | The MCP server is fine (its metadata advertises `/oauth/authorize` and `/oauth/token`). When the connection was first created, Open WebUI could not read that discovery document and saved the guessed origin-level defaults (`https://mcp.test.fat.hu/authorize`, `.../token`) inside the connection. Toggling the tool in a chat does **not** update them – only re-saving the connection re-reads the metadata | Delete the `nextcloud` connector and add it again exactly per section 10.4 (**Verify Connection** → **Save**); alternatively edit it, click **Verify Connection**, **Save**, and restart the Open WebUI app so its cached OAuth client is dropped. Sanity check first: from the `openwebuiapp` container, `curl -sS https://mcp.test.fat.hu/.well-known/oauth-authorization-server` must return 200 with JSON (if it fails on the platform certificate, set `AIOHTTP_CLIENT_SESSION_SSL=false` in the Open WebUI app env) |
 | Login Flow ends on the Casdoor page instead of Nextcloud | `NEXTCLOUD_PUBLIC_URL` must be `https://doc.test.fat.hu` (it takes precedence over the IdP issuer for the login-page rewrite) |
 
 | User keeps being asked to grant access again | The PostgreSQL database must be on the persistent volume (`/etc/user/data/nextcloudmcp/db`) – otherwise app passwords are lost on every restart |
@@ -503,6 +537,7 @@ before you start the browser test.
 | 4 | `curl -sS https://id.test.fat.hu/.well-known/openid-configuration` | `200`, JSON with `"issuer":"https://id.test.fat.hu"` |
 | 5 | `curl -sS -i "https://mcp.test.fat.hu/oauth/authorize?response_type=code&client_id=openwebui&redirect_uri=<URL-encoded https://openwebui.test.fat.hu/oauth/clients/mcp:nextcloud/callback>&scope=openid%20profile%20email%20offline_access&state=test123&code_challenge=<S256 challenge>&code_challenge_method=S256"` | `302 Found`, `location:` starts with `https://id.test.fat.hu/login/oauth/authorize?client_id=nextcloud-mcp-server&redirect_uri=...mcp.test.fat.hu%2Foauth%2Fcallback...` |
 | 6 | `curl -sS -i -X POST https://mcp.test.fat.hu/oauth/token -d 'grant_type=authorization_code&code=bogus&client_id=openwebui'` | `400` `{"error":"invalid_grant", ...}` – a clean rejection, never a `500` |
+| 7 | `curl -sS 'https://id.test.fat.hu/api/get-app-login?clientId=nextcloud-mcp-server&type=code&responseType=code&redirectUri=https%3A%2F%2Fmcp.test.fat.hu%2Foauth%2Fcallback&scope=openid&state=selftest&nonce=selftest'` | `200` JSON with `"status":"ok"`, `"enablePassword":true` and `signinMethods` containing `"name":"Password"`; `"msg":"Invalid client_id"` means the Casdoor application is missing and must be recreated per section 10.3 |
 
 For check 5, generate the S256 challenge from a verifier:
 
@@ -512,10 +547,14 @@ C=$(printf '%s' "$V" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr
 curl -sS -i "https://mcp.test.fat.hu/oauth/authorize?response_type=code&client_id=openwebui&redirect_uri=https%3A%2F%2Fopenwebui.test.fat.hu%2Foauth%2Fclients%2Fmcp%3Anextcloud%2Fcallback&scope=openid%20profile%20email%20offline_access&state=test123&code_challenge=$C&code_challenge_method=S256" | grep -i location
 ```
 
-A `302` to Casdoor in check 5 proves the whole server-side wiring: the MCP
+A `302` to Casdoor in check 5 proves only the MCP server-side wiring: the MCP
 server accepts the Open WebUI redirect URI (i.e. `WEBUI_URL`,
-`MCP_CONNECTION_ID=nextcloud` and the Open WebUI connection are in sync) and the
-Casdoor application `nextcloud-mcp-server` is registered.
+`MCP_CONNECTION_ID=nextcloud` and the Open WebUI connection are in sync). It
+does **not** prove that the Casdoor application exists – the MCP server builds
+the redirect purely from its own `NEXTCLOUD_OIDC_*` variables and never asks
+Casdoor. Check 7 verifies the Casdoor side; with the application missing, every
+user's Connect dies at the Casdoor login page ("Invalid client_id") and
+Casdoor logs nothing.
 
 #### 10.7.3 The browser walkthrough
 
@@ -585,6 +624,22 @@ Revoking `johndoe`'s app password there must break only `johndoe`'s connection
 (the next tool call fails or prompts for re-provisioning), while `janedoe`'s
 keeps working.
 
+Server-side evidence of whose account was used (audit trail):
+
+1. `nextcloudmcpapp` container logs: every tool call is logged with the acting
+   user (Casdoor `sub` / Nextcloud username) and the tool name – filter the
+   platform log view for the tool (`nc_files_list`, `nc_list_notes`, …) and the
+   username.
+2. Nextcloud admin console → **Administration settings → Logging**: audit
+   entries show the Nextcloud user and the action for each MCP-initiated
+   WebDAV/DAV request. The user's own **Activity** feed shows the same.
+3. `nextcloudnginx` access log: WebDAV requests carry the acting user in the
+   URL – look for `GET/PROPFIND /remote.php/dav/files/<username>/…`.
+4. Token DB: `docker exec nextcloudmcppostgres-db psql -U "$POSTGRES_USER"
+   -d "$POSTGRES_DB" -c '\dt'` lists the tables; the user/token tables are
+   keyed by the Casdoor subject and hold one (encrypted) app password per
+   connected user.
+
 #### 10.7.6 Pass criteria
 
 - [ ] 10.7.2 checks 1–6 all pass
@@ -609,10 +664,12 @@ keeps working.
 | `GET /oauth/login` → `500` | Browser login route errors server-side; does not block the Connect flow, which uses `/oauth/authorize` | read the `nextcloudmcpapp` container logs for the traceback |
 | The **Connectors** section (Settings → Integrations → Tools) is missing or greyed out | `ENABLE_TOOL_SERVERS` or `ENABLE_PLUGINS` is `false` in the Open WebUI app env | set `ENABLE_TOOL_SERVERS=true` (and `ENABLE_PLUGINS=true`) and restart Open WebUI |
 | Turning the tool on fails: *"Redirect URI … doesn't exist in the allowed Redirect URI list"* | The connection was added with `OAuth 2.1 (DCR)` – the MCP server disables DCR, so no client with redirect URIs was ever registered | delete the connection and re-add it with authentication `OAuth 2.1 (Static)`, Client ID `openwebui` (section 10.4) |
-| Browser shows Casdoor **"Invalid client_id"** at hop 2 | The Casdoor application `nextcloud-mcp-server` is missing, or its **Name** is not exactly `nextcloud-mcp-server` (the Name *is* the client id), or `NEXTCLOUD_OIDC_CLIENT_ID` doesn't equal the Name | create/fix the application per section 10.3 and set `NEXTCLOUD_OIDC_CLIENT_ID` to the exact Name |
-| Connect/Verify shows `invalid_token` ("Invalid token") | (a) expected unauthenticated `401` from `/mcp` during verification; (b) stored OAuth token encrypted with a changed `WEBUI_SECRET_KEY`; (c) the MCP server rejects the Casdoor JWT – issuer mismatch on `IDP_ISSUER_URL` | (a) ignore – proceed with Connect; (b) fix `WEBUI_SECRET_KEY` to a stable value and re-Connect; (c) ensure `IDP_ISSUER_URL=https://id.test.fat.hu` in the MCP deployment |
+| Browser shows Casdoor **"Invalid client_id"** at hop 2 | The Casdoor application `nextcloud-mcp-server` is missing, or its **Name** is not exactly `nextcloud-mcp-server` (the Name *is* the client id), or `NEXTCLOUD_OIDC_CLIENT_ID` doesn't equal the Name | confirm with pre-flight check 7 (it answers `Invalid client_id` in one second); create/fix the application per section 10.3 and set `NEXTCLOUD_OIDC_CLIENT_ID` to the exact Name. Note: the platform re-seeds Casdoor on updates and **manually created applications disappear** (the platform-seeded `openwebui` app survives) – re-check after every Casdoor redeployment |
+| Casdoor login page shows an unexpected form (e.g. username-only / Face ID), or rejects the password with *"The login method: login with password is not enabled for the application"* | The application's **Signin methods** list (login form) does not contain `Password`: the platform fork pre-fills new applications with `Face ID`, and edits made to the **signup items** list (registration form) do not affect the login page | in the application editor: delete `Face ID` from the Signin methods, add `Password` (plus `Username` and `Forgot password?` if offered), and turn on "Enable password signin" in the Authentication tab; verify with the section 10.3 step-5 curl (`enablePassword:true`, `signinMethods` contains `Password`) |
+| Model tries to call invented `nextcloud_*` tools ("Tool not found") | The real tools are named `nc_*`; the model hallucinated names – usually because the connection's tools were not in that chat's tool list (toggle turned on mid-chat, connection not **Connected**, or tools still loading), or the model ignored the list | check the chat's tool menu lists the `nc_*` tools under `nextcloud`; if not: verify the connector shows **Connected** (re-Connect if needed) and start a **fresh chat** with the tool ON; ask explicitly: *"use the available Nextcloud tools (they start with `nc_`)"*; if content tools fail, run `nc_auth_check_status` and, if it reports not provisioned, `nc_auth_provision_access` (opens the Nextcloud grant page) |
+| Connect/Verify shows `invalid_token` ("Invalid token") | (a) expected unauthenticated `401` from `/mcp` during verification; (b) stored OAuth token encrypted with a changed `WEBUI_SECRET_KEY`; (c) the MCP server rejects the Casdoor JWT – issuer mismatch on `IDP_ISSUER_URL`; (d) the **Casdoor application `nextcloud-mcp-server` is missing** – the Connect popup dies on the Casdoor login page and Open WebUI shows its generic OAuth error | (a) ignore – proceed with Connect; (b) fix `WEBUI_SECRET_KEY` to a stable value and re-Connect; (c) ensure `IDP_ISSUER_URL=https://id.test.fat.hu` in the MCP deployment; (d) run pre-flight check 7 – if it answers `Invalid client_id`, recreate the application per section 10.3 |
 | Casdoor shows "Invalid token" for a **hand-made** authorize URL | Casdoor validates the OAuth `state` on its login page and rejects arbitrary values (`state=selftest`) | not a real failure – use the real Open WebUI Connect flow, which generates a valid `state`; if the real flow shows it too, log out of Casdoor, clear cookies for `id.test.fat.hu`, and retry |
-| Casdoor shows "Invalid token" during the **real** Connect flow with a signed-in user | Casdoor's login rejects the session when processing the authorize request: stale browser-side token, `jwtSecret` rotation, short session lifetime, LB affinity across Casdoor replicas – **or the platform edge dropping one of the API calls the login page makes (measured ~10–20% TLS drops on `id.test.fat.hu`), which breaks the OAuth state binding** | log out (`https://id.test.fat.hu/api/logout`) + clear site data for `id.test.fat.hu`, Connect again, log in fresh; **decisive test: repeat in Chrome/Firefox – if it works there, clear Safari's site data**; check Casdoor logs for the `POST /api/login` rejection; retry in a clean window (I can measure `id.test.fat.hu` success runs before you click) |
+| Casdoor shows "Invalid token" during the **real** Connect flow with a signed-in user | **First check (one curl, no browser): pre-flight check 7 – a missing Casdoor application produces a dead login page and no error logs.** If check 7 is `ok`, the cause is session-related: Casdoor's login rejects the session when processing the authorize request: stale browser-side token, `jwtSecret` rotation, short session lifetime, LB affinity across Casdoor replicas – **or the platform edge dropping one of the API calls the login page makes (measured ~10–20% TLS drops on `id.test.fat.hu`), which breaks the OAuth state binding** | check 7 → recreate the application per section 10.3 if it fails; otherwise log out (`https://id.test.fat.hu/api/logout`) + clear site data for `id.test.fat.hu`, Connect again, log in fresh; **decisive test: repeat in Chrome/Firefox – if it works there, clear Safari's site data**; check Casdoor logs for the `POST /api/login` rejection; retry in a clean window |
 | Browser cannot open `mcp.test.fat.hu` ("can't establish a secure connection" / curl `unexpected eof while reading`) while `id.test.fat.hu` and `openwebui.test.fat.hu` still answer | The TLS front for the MCP domain (the platform proxy/`smarthostbackend` LB in front of `nextcloudmcpapp`) intermittently drops TLS handshakes – requests alternate between `401` (healthy) and handshake failure, so the app itself is fine | retry (succeeds within a few attempts); report to the platform team with the burst pattern (`401 401 401 TLS-FAIL TLS-FAIL 401 …`) and the cert-rotation timing (ZeroSSL cert issued 2026-12-18); suspect mismatched TLS/cert state across LB replicas |
 | Every user must sign in again after an Open WebUI restart (`Error decrypting tokens`) | `WEBUI_SECRET_KEY` is not stable (regenerated on every container start) | set a fixed `WEBUI_SECRET_KEY` in the Open WebUI app env |
 
