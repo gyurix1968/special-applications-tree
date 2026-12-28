@@ -2,8 +2,6 @@
 
 This repository defines the available applications and their configuration templates. Each application lives in its own subdirectory and is registered in `applications-tree.json`.
 
-**Casdoor, Nextcloud, Open WebUI and Nextcloud MCP together:** see [AI-WORKSPACE.md](AI-WORKSPACE.md) for a guide without technical steps.
-
 ---
 
 ## applications-tree.json

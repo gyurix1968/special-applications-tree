@@ -2,7 +2,7 @@
     "name": "NextcloudMCP",
     "title": "Nextcloud MCP",
     "subtitle": "MCP connector",
-    "description": "Lets the AI chat (Open WebUI) work with files, notes, calendar, contacts and boards in Nextcloud. Every person reaches only their own data. Also sets up one login for Nextcloud and Open WebUI. Needs Casdoor, Nextcloud and Open WebUI",
+    "description": "Multi-user Model Context Protocol (MCP) connector for Nextcloud with OAuth 2.1 (PKCE) authentication through the Casdoor identity provider and per-user app-password provisioning via Nextcloud Login Flow v2. Every user reads files, notes, calendar, deck and contacts under their own Nextcloud identity. Includes a dedicated PostgreSQL database for encrypted token storage and optional semantic search (RAG) against the existing Qdrant vector store.",
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI4MCIgcnk9IjgwIiBmaWxsPSIjMDA4MkM5Ii8+CiAgPHBhdGggZD0iTTI1NS45IDIxLjA0Yy0xMS44IDAtMjIuMiA0LjA4LTI4LjYgMTAuMDEtNS42IDQuOTgtOC42IDExLjQxLTguNiAxOC4xMSAwIDUuNTUgMi4yIDExLjAxIDUuOSAxNS40OC0xNi40IDQuOTctMzAuMSAxMy42NC0zOSAyNC41MyAyMi4xLTcuNjcgNDUuNy0xMS44NiA3MC4zLTExLjg2IDI0LjYgMCA0OC4zIDQuMTkgNzAuMyAxMS44Ni04LjktMTAuODktMjIuNi0xOS41Ni0zOS0yNC41MyAzLjktNC40NyA1LjktOS45MyA1LjktMTUuNDggMC02LjctMy0xMy4xMy04LjUtMTguMTEtNi40LTUuOTMtMTYuOS0xMC4wMS0yOC43LTEwLjAxem0wIDIwLjM0YzUuMyAwIDEwLjEgMS4yNyAxMy42IDMuNTIgMS43IDEuMTYgMy40IDIuNDMgMy40IDQuMjcgMCAxLjc2LTEuNyAzLjAzLTMuNCA0LjE5LTMuNSAyLjMzLTguMyAzLjYxLTEzLjYgMy42MS01LjMgMC0xMC4xLTEuMjgtMTMuNi0zLjYxLTEuNi0xLjE2LTMuMy0yLjQzLTMuMy00LjE5IDAtMS44NCAxLjctMy4xMSAzLjMtNC4yNyAzLjUtMi4yNSA4LjMtMy41MiAxMy42LTMuNTJ6bS4xIDQ4LjFjLTExMC44IDAtMjAwLjcyIDkwLjAyLTIwMC43MiAyMDAuODJTMTQ1LjIgNDkxIDI1NiA0OTFzMjAwLjctODkuOSAyMDAuNy0yMDAuN2MwLTExMC44LTg5LjktMjAwLjgyLTIwMC43LTIwMC44MnptMCAzMi42MmM5Mi45IDAgMTY4LjIgNzUuMyAxNjguMiAxNjguMiAwIDkyLjgtNzUuMyAxNjguMi0xNjguMiAxNjguMi05Mi45IDAtMTY4LjI2LTc1LjQtMTY4LjI2LTE2OC4yIDAtOTIuOSA3NS4zNi0xNjguMiAxNjguMjYtMTY4LjJ6bS04LjIgNi4zYy05LjYuNS0xOSAxLjktMjguMyA0LjFsMi4zIDcuOGM4LjQtMiAxNy4xLTMuMyAyNi0zLjh2LTguMXptMTYuMiAwdjguMWM5IC41IDE3LjcgMS44IDI2IDMuOGwyLjItNy44Yy05LjEtMi4yLTE4LjYtMy42LTI4LjItNC4xem0tNjAgOC41Yy05IDMuMi0xNy42IDctMjUuOCAxMS42bDQuMSA3LjFjNy43LTQuMyAxNS42LTcuOSAyMy45LTEwLjhsLTIuMi03Ljl6bTEwMy43IDAtMiA3LjljOC40IDIuOSAxNi4yIDYuNSAyMy44IDEwLjhsNC4yLTcuMWMtOC4yLTQuNi0xNi45LTguNC0yNi0xMS42em0tMTQzLjMgMjAuM2MtNy41IDUuNC0xNC42IDExLjQtMjEuMSAxNy45bDUuOCA1LjhjNS45LTYuMSAxMi41LTExLjcgMTkuNS0xNi42bC00LjItNy4xem0xODIuOSAwLTQgNy4xYzYuOSA0LjkgMTMuNSAxMC41IDE5LjUgMTYuNmw1LjctNS44Yy02LjUtNi41LTEzLjctMTIuNS0yMS4yLTE3Ljl6bS05MS40IDExLjVjLTM3IDAtNjcuNCAyOC42LTcwLjMgNjQuOWwxNS45IDQuN2MuNy0yOS42IDI0LjctNTMuNCA1NC40LTUzLjQgMzAuMSAwIDU0LjQgMjQuNCA1NC40IDU0LjMgMCAxNS02LjIgMjguNy0xNiAzOC41bC4xLjFjMS43IDIuNyAzIDUuNiA0LjEgOC42LjkgMyAxLjcgNS43IDIuMyA4LjZ2LjRjMzMuOC0xNi43IDU3LjItNTEuNSA1Ny4yLTkxLjcgMC0zLjgtLjItNy4zLS42LTEwLjktMy4yLTMuMy02LjMtNi40LTkuOC05LjUgMS41IDYuNSAyLjMgMTMuNCAyLjMgMjAuNCAwIDI4LjctMTMgNTQuNy0zMy41IDcxLjggNi4zLTEwLjYgMTAuMS0yMyAxMC4xLTM2LjMgMC0zOC45LTMxLjctNzAuNS03MC42LTcwLjV6bS05MS44IDE0LjZjLTMuMyAzLjEtNi41IDYuMi05LjcgOS41LS4zIDMuNi0uNSA3LjEtLjUgMTAuOSAwIDcuMy43IDE0LjIgMi4xIDIwLjlsOS4xIDIuN2MtMi4xLTcuNS0zLjEtMTUuNC0zLjEtMjMuNiAwLTcgLjctMTMuOSAyLjEtMjAuNHptLTMxLjYgNGMtNS44IDcuMS0xMC45IDE0LjYtMTUuNCAyMi42bDcuMSA0YzQuMS03LjQgOC44LTE0LjMgMTQtMjAuOGwtNS43LTUuOHptMjQ2LjggMC01LjcgNS44YzUuMyA2LjUgMTAgMTMuNCAxMy45IDIwLjhsNy4xLTRjLTQuNC04LTkuNS0xNS41LTE1LjMtMjIuNnptLTI2OS4yIDM3LjFjLTIuNSA1LjctNC42IDExLjQtNi40IDE3LjZsLjEtLjNjMy40LTUgNy45LTkuMyAxMi45LTEyLjVsLjMtLjYtNi45LTQuMnptMjkxLjggMC03LjIgNC4yYzMuMiA3LjMgNS43IDE1LjEgNy42IDIzLjFsNy45LTIuMWMtMi4xLTguOC00LjktMTcuMy04LjMtMjUuMnptLTI2MS4yIDExLjVjLTEzLjQuMS0yNS43IDktMjkuNyAyMi41bDExNC44IDM0LjJjLTQuOSAxNi43IDQuNiAzNC4yIDIxLjIgMzkuMkwzNjEuNyAzNjZjMTYuNiA1IDM0LjEtNC40IDM5LjEtMjFsLTExNC42LTM0LjRjNC45LTE2LjUtNC43LTM0LjEtMjEuMy0zOS4xIDAgMC03Mi40LTIxLjUtMTE0LjgtMzQuMy0zLjEtLjktNi4zLTEuNC05LjQtMS4zem0tNDIuMDkgMjkuN2MtLjkgNi45LTEuNCAxNC0xLjQgMjEuMyAwIDEuMy4xIDIuOS4xIDQuMmg4LjA5di00LjJjMC02LjUuNC0xMi45IDEuMi0xOS4ybC03Ljk5LTIuMXptMzE0LjU5IDAtNy45IDIuMWMuNyA2LjMgMS4zIDEyLjcgMS4zIDE5LjIgMCAxLjMgMCAyLjktLjIgNC4yaDguMnYtNC4yYzAtNy4zLS41LTE0LjQtMS40LTIxLjN6bS0xNTcuMyAyNC43YzYuMyAwIDExLjUgNSAxMS41IDExLjMgMCA2LjQtNS4yIDExLjYtMTEuNSAxMS42cy0xMS41LTUuMi0xMS41LTExLjZjMC02LjMgNS4yLTExLjMgMTEuNS0xMS4zek05OC41MSAzMDcuNGMxIDguMiAyLjg5IDE2LjQgNS4wOSAyNC4zbDcuOS0yLjFjLTIuMS03LjItMy44LTE0LjYtNC44LTIyLjJoLTguMTl6bTMwNi42OSAwYy0xLjEgNy42LTIuNyAxNS00LjggMjIuMmw3LjggMi4xYzIuMi03LjkgNC4xLTE2LjEgNS4yLTI0LjNoLTguMnptLTE5MS4zIDEwLjljLTE5IDEzLjMtMzEuNCAzNS4zLTMxLjQgNjAuMSAwIDEwLjQgMi4zIDIwLjQgNi4yIDI5LjcgOC44IDQuOSAxNy45IDguOCAyNy42IDExLjctMTAuOC0xMC43LTE3LjUtMjUuMi0xNy41LTQxLjQgMC0xOSA5LjMtMzYgMjMuNy00Ni4zLTMuOC00LjEtNi43LTguNy04LjYtMTMuOHpNMTE2LjggMzQ1bC03LjkgMmMzLjEgNy42IDYuOCAxNC43IDExIDIxLjZsNi45LTQuMmMtMy44LTYuMi03LTEyLjgtMTAtMTkuNHptMTk0LjggMjAuNWMuOSA0LjEgMS40IDguNSAxLjQgMTIuOSAwIDE2LjItNi43IDMwLjctMTcuNCA0MS40IDkuNi0yLjkgMTguOC02LjggMjcuNS0xMS43IDQtOS4zIDYuMi0xOS4zIDYuMi0yOS43IDAtMi43LS4yLTUuMi0uNC03LjdsLTE3LjMtNS4yek0xMzYgMzc3LjlsLTcuMSA0LjFjNC43IDYuMiA5LjcgMTIuMSAxNS4zIDE3LjNsNS43LTUuNWMtNS4xLTUtOS43LTEwLjMtMTMuOS0xNS45em0yNDMuOSAyLjMtLjIuMWMtMi4xLjMtNCAuNi02LjIuN2gtLjFjLTMuNiA0LjUtNy4zIDguOC0xMS41IDEyLjhsNS44IDUuNWM1LjUtNS4yIDEwLjUtMTEuMSAxNS4yLTE3LjNsLTMtMS44em0tMjE3LjggMjQtNS45IDUuOWM2IDQuOCAxMi4yIDkuNyAxOC44IDEzLjZsMy44LTcuOGMtNS43LTIuOS0xMS40LTYuOC0xNi43LTExLjd6bTE4Ny43IDBjLTUuNCA0LjktMTEuMSA4LjgtMTYuOCAxMS43bDMuOSA3LjhjNi41LTMuOSAxMi44LTguOCAxOC43LTEzLjZsLTUuOC01Ljl6bS0xNTYuNCAxOS41LTQuMSA2LjhjNi42IDQgMTMuNyA1LjggMjAuNyA4LjhsMi4yLTcuOWMtNi41LTEuOS0xMi43LTQuOC0xOC44LTcuN3ptMTI1LjIgMGMtNi4yIDIuOS0xMi41IDUuOC0xOS4xIDcuN2wyLjMgNy45YzcuMi0zIDE0LTQuOCAyMC43LTguOGwtMy45LTYuOHptLTkwLjcgMTEuNy0yIDcuOGM3LjEgMSAxNC41IDEuOSAyMS45IDEuOXYtNy43Yy02LjggMC0xMy41LTEuMS0xOS45LTJ6bTU1LjkgMGMtNi4zLjktMTMgMi0xOS44IDJ2Ny43YzcuNSAwIDE0LjgtLjkgMjIuMS0xLjlsLTIuMy03Ljh6IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=",
     "fields": [
         {
@@ -10,36 +10,36 @@
             "key": "DOMAIN",
             "value": "",
             "required": "true",
-            "info": "Public domain for the connection between the AI chat and Nextcloud, e.g. mcp.example.com. Install Casdoor, Nextcloud and Open WebUI first. They are connected automatically, the first time takes a few minutes"
+            "info": "Public domain of the Nextcloud MCP server, e.g. mcp.test.fat.hu. Served by the reverse proxy with TLS; both user browsers and the Open WebUI backend reach the MCP endpoint at https://<domain>/mcp"
         },
         {
             "description": "Nextcloud public URL",
             "key": "NEXTCLOUD_PUBLIC_URL",
             "value": "",
-            "advanced": "true",
-            "info": "Leave empty: it is found automatically. Nextcloud URL as the browser sees it, e.g. https://nextcloud.example.com"
+            "required": "true",
+            "info": "Nextcloud URL as users' browsers see it, e.g. https://nextcloud.example.com. Used for the Login Flow v2 browser redirect where each user grants the app password"
         },
         {
             "description": "Identity provider issuer URL",
             "key": "NEXTCLOUD_PUBLIC_ISSUER_URL",
             "value": "",
-            "advanced": "true",
-            "info": "Leave empty: it is found automatically. URL of the login provider, e.g. https://id.example.com"
+            "required": "true",
+            "info": "Casdoor issuer URL, e.g. https://id.test.fat.hu. Users authenticate against this IdP; OIDC discovery is derived from it (<IDP_ISSUER_URL>/.well-known/openid-configuration) and JWT issuers are validated against it. Keep it identical to the IdP that signs in Nextcloud users so every user has one identity across all applications"
         },
         {
             "description": "OIDC client ID",
             "key": "NEXTCLOUD_OIDC_CLIENT_ID",
-            "value": "",
-            "advanced": "true",
-            "info": "Leave empty for the automatic connection. If you enter your own client ID here, nothing is set up automatically and all advanced fields must be filled in by hand"
+            "value": "nextcloud-mcp-server",
+            "required": "true",
+            "info": "Static OAuth client ID of the MCP server, registered as the Casdoor application nextcloud-mcp-server (see section 10.3 in nextcloud-openid-connect-client.md). Redirect URI in Casdoor: https://<domain>/oauth/callback"
         },
         {
             "description": "OIDC client secret",
             "key": "NEXTCLOUD_OIDC_CLIENT_SECRET",
             "value": "",
+            "required": "true",
             "type": "password",
-            "advanced": "true",
-            "info": "Leave empty for the automatic connection. Only needed together with your own OIDC client ID"
+            "info": "Client secret of the same Casdoor application. Enter the identical value in Casdoor and here - the MCP server sends it with client_secret_post when exchanging the authorization code at the IdP token endpoint"
         },
         {
             "description": "Token encryption key",
@@ -52,8 +52,8 @@
             "description": "MCP connection ID",
             "key": "MCP_CONNECTION_ID",
             "value": "nextcloud",
-            "advanced": "true",
-            "info": "Only used if you connect Open WebUI by hand"
+            "required": "true",
+            "info": "ID of the MCP connection created in Open WebUI (Admin panel -> Settings -> Connections). It becomes part of the OAuth callback URI https://<WEBUI_URL>/oauth/clients/mcp:<id>/callback - keep it in sync with the Open WebUI connection"
         },
         {
             "description": "Postgres database name",
@@ -87,29 +87,29 @@
             "description": "Open WebUI URL",
             "key": "OPENWEBUI_URL",
             "value": "",
-            "advanced": "true",
-            "info": "Leave empty: it is found automatically. Open WebUI URL, e.g. https://ai.example.com"
+            "required": "true",
+            "info": "Public base URL of Open WebUI, e.g. https://openwebui.test.fat.hu. Required: it builds the allowed OAuth client entry openwebui|<WEBUI_URL>/oauth/clients/mcp:<connection id>/callback - without it the Open WebUI backend cannot authenticate to the MCP server"
         },
         {
             "description": "Nextcloud API URL",
             "key": "NEXTCLOUD_HOST",
-            "value": "",
+            "value": "http://nextcloudnginx",
             "advanced": "true",
-            "info": "Leave empty: the public Nextcloud URL is used. Nextcloud URL that only the MCP server uses"
+            "info": "Nextcloud URL as reachable from the MCP server container, e.g. http://nextcloudnginx (an internal address is fine; only the MCP server connects to it)"
         },
         {
             "description": "TLS certificate verification",
             "key": "NEXTCLOUD_VERIFY_SSL",
-            "value": "true,false",
+            "value": "false,true",
             "required": "true",
             "type": "select",
             "advanced": "true",
-            "info": "Choose false only if your domains have certificates that are not publicly trusted"
+            "info": "Verify TLS certificates on the MCP server's HTTP calls to the IdP and Nextcloud. The *.test.fat.hu domains use platform-issued certificates that server-side clients do not trust by default (Nextcloud needed httpclient.allowselfsigned for the same reason), so this deployment defaults to false"
         },
         {
             "description": "Semantic search (RAG)",
             "key": "ENABLE_SEMANTIC_SEARCH",
-            "value": "false,true",
+            "value": "true,false",
             "required": "true",
             "type": "select",
             "advanced": "true",

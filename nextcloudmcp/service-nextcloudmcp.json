@@ -26,42 +26,6 @@
             "POST_START": "null"
         },
         {
-            "IMAGE": "safebox/setup:latest",
-            "UPDATE": "true",
-            "NAME": "nextcloudmcp-setup",
-            "NETWORK": "host",
-            "MEMORY": "128M",
-            "VOLUMES": [
-                {
-                    "SOURCE": "USER_CONFIG",
-                    "DEST": "/etc/user/config",
-                    "TYPE": "ro"
-                },
-                {
-                    "SOURCE": "USER_SECRET",
-                    "DEST": "/etc/user/secret",
-                    "TYPE": "rw"
-                },
-                {
-                    "SOURCE": "USER_DATA",
-                    "DEST": "/etc/user/data",
-                    "TYPE": "rw"
-                },
-                {
-                    "SOURCE": "/var/run/docker.sock",
-                    "DEST": "/var/run/docker.sock",
-                    "TYPE": "rw"
-                }
-            ],
-            "EXTRA": "--rm --detach=false",
-            "DEPEND": "null",
-            "START_ON_BOOT": "false",
-            "ENTRYPOINT": "sh -c",
-            "CMD": "jq -r .script[] /etc/user/config/services/setup-nextcloudmcp.json > /tmp/setup.sh && sh /tmp/setup.sh",
-            "PRE_START": "null",
-            "POST_START": "null"
-        },
-        {
             "IMAGE": "postgres:17-alpine",
             "UPDATE": "true",
             "NAME": "nextcloudmcppostgres-db",
@@ -93,7 +57,7 @@
             "POST_START": "null"
         },
         {
-            "IMAGE": "ghcr.io/cbcoutinho/nextcloud-mcp-server:0.278.1",
+            "IMAGE": "ghcr.io/cbcoutinho/nextcloud-mcp-server:latest",
             "UPDATE": "true",
             "NAME": "nextcloudmcpapp-app",
             "MEMORY": "1024M",
