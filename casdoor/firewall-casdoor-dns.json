@@ -50,7 +50,7 @@
                     "CHAIN": "DOCKER-USER"
                 },
                 {
-                    "SOURCE": "casdoorapp-app"
+                    "SOURCE": "casdoorapp"
                 },
                 {
                     "TARGET": "coredns"
@@ -62,7 +62,7 @@
                     "TARGET_PORT": "53"
                 },
                 {
-                    "COMMENT": "nextcloud mcp access for local dns"
+                    "COMMENT": "dns for casdoor"
                 }
             ],
             "EXTRA": "--privileged --rm",
