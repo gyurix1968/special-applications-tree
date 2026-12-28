@@ -35,6 +35,8 @@ Install the apps **in this order**. Wait for "Install has finished" each time. U
 
 Step 4 connects all four apps. It can take several minutes.
 
+You can also add the AI provider later: in the chat, open **Admin Panel** → **Settings** → **Connections**. Until you do, you can log in, but the chat cannot answer.
+
 **Check:** open the AI chat. The login page now has the button **Continue with Safebox**. If it is missing, see [Problems](#if-something-does-not-work).
 
 ## First use
@@ -72,6 +74,7 @@ The person can now log in to the chat and to Nextcloud, and does the steps under
 
 - **The AI can change and delete things,** not only read them. Check what it wants to do before you agree. Deleted files are in the Nextcloud trash.
 - **Your AI provider sees what the chat reads.** If the AI model runs at another company, the content of the files you ask about is sent there.
+- **The chat administrator is an ordinary user in Nextcloud.** To manage Nextcloud, log in there with the name and password of the Nextcloud administrator from step 2, not with **safebox**.
 - **Switch Nextcloud on only when you need it.** It makes every message longer, and so more expensive.
 - **To take access away,** open Nextcloud → Settings → Security and remove the entry of the MCP server.
 - **Keep the administrator password of Casdoor safe.** Whoever has it can open every account.
@@ -80,7 +83,8 @@ The person can now log in to the chat and to Nextcloud, and does the steps under
 
 | Button | Is it safe? |
 |---|---|
-| **Update** | Yes. Accounts and data stay. |
+| **Update** on Casdoor, Nextcloud MCP or Open WebUI | Yes. Accounts and data stay. |
+| **Update** on Nextcloud | Only if you first check `VERSION` under `>`. The form shows the standard version, which may not be yours. A version older than yours stops Nextcloud from starting. |
 | **Reinstall**, **Uninstall** | **No. They delete the data of the app.** With Casdoor, all accounts are lost, and people can no longer reach their old files. Never use them to repair a login. |
 
 After you reinstalled one of the apps, press **Update** on Nextcloud MCP. This connects everything again.
@@ -92,6 +96,7 @@ After you reinstalled one of the apps, press **Update** on Nextcloud MCP. This c
 | What you see | What to do |
 |---|---|
 | No button "Continue with Safebox" | Press Update on Open WebUI, wait until it is finished, then press Update on Nextcloud MCP |
+| **502 Bad Gateway** right after logging in, or "The sign-in has expired or was already used" | Press Update on Nextcloud MCP. An older version of the setup caused this. |
 | Login works, but **Nextcloud** is missing under Tools | Log out, then log in with **Continue with Safebox**. It does not work with the normal password form. |
 | The chat says that access is missing | Repeat step 3 of [First use](#first-use) |
 | The chat does not use Nextcloud | Check that Nextcloud is switched on under **+** → **Tools**. If it is, your AI model may not support tools. |
@@ -132,6 +137,8 @@ Two decisions make this simpler than a connection by hand:
 - **One shared client.** Tokens carry the audience `safebox`, which all three apps accept. The audience check in Nextcloud can stay on. The price: the three apps share one client secret and trust each other.
 - **`system_oauth` as connector type.** Open WebUI passes on the login that the user already has. There is no "Connect" step per user and no OAuth client for the connector.
 
+Open WebUI runs with `ENABLE_OAUTH_ID_TOKEN_COOKIE=false`. A Casdoor token is about 3,000 characters long. As a cookie it makes the answer to the login too large for the Safebox proxy, which then shows **502 Bad Gateway**.
+
 The one remaining step per person, **Grant access**, creates the Nextcloud app password. It is a deliberate consent and is not automated.
 
 ### Files
@@ -145,6 +152,17 @@ The one remaining step per person, **Grant access**, creates the Nextcloud app p
 
 **Both repositories must be published together.** With an older Open WebUI template, the setup stops before it changes anything and asks for an Update.
 
+### What Update does not keep
+
+**Update** fills the form again from the installed files, and sends every field back. A value that it cannot find there is sent empty or as the standard value.
+
+| App | Field | Cause | Effect |
+|---|---|---|---|
+| Open WebUI | `CRAWL4AI_SECRET` | stored as `SECRET_KEY` | The internal key of the web page reader is emptied. The effect was not tested. |
+| Nextcloud | `VERSION` | used only in the image name | The form shows the standard version |
+
+A field is only kept if its name in `template.json` is also a name in the secret file or in the environment of a service. Casdoor broke this rule with `DB_NAME`, `DB_USER` and `DB_PASSWORD`, so an Update cut it off from its database. They are now called `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`, which also repairs existing installations.
+
 ### Existing connections made by hand
 
 If the form contains another client ID than `safebox`, the setup changes nothing. To switch to the automatic connection, empty the fields **OIDC client ID** and **OIDC client secret** and press Update.
@@ -153,18 +171,21 @@ If the form contains another client ID than `safebox`, the setup changes nothing
 
 ### Tested
 
-On 2026-12-28 with a separate, new installation of the four apps on the test server: Casdoor `latest`, Nextcloud 35.0.4, Open WebUI 0.14.3, Nextcloud MCP 0.278.1.
+On 2026-12-28 on the test server, with Casdoor `latest`, Open WebUI 0.14.3 and Nextcloud MCP 0.278.1:
+
+- **Separate installation** next to the running one, with Nextcloud 35.0.4: the detailed checks. Logins were simulated with a script.
+- **New installation of the four apps through the platform**, with Nextcloud 35.0.2 (the standard version of the form): the same tasks that the web page sends, and logins in a real browser without a screen.
 
 | Tested | Result |
 |---|---|
-| Login of an administrator and a normal user in Open WebUI and Nextcloud, second app without typing the password again | works |
-| Open WebUI reaches the MCP server with the login of the user | works, about 100 tools |
+| Login of an administrator and a normal user in Open WebUI and Nextcloud, through the Safebox proxy | works in the real browser |
+| Open WebUI offers the Nextcloud tools with the login of the user | works, about 100 tools |
 | Grant access, then files, notes, calendar, boards and contacts | works |
-| Two users | each sees only their own notes and files |
-| Token renewal, refusal of requests without a token, no public registration | works |
-| Repeated run, missing app, app not ready, old template, manual connection | correct message, nothing broken |
-| Start through the real `service-exec` | works |
+| Two users | each sees only their own notes and files (separate installation) |
+| Token renewal, refusal of requests without a token, no public registration | works (separate installation) |
+| Repeated run, missing app, app not ready, old template, manual connection | correct message, nothing broken (separate installation) |
+| **Update** on Casdoor, sent as the web page sends it | all fields kept, accounts stay, login works afterwards |
 
-**Not tested:** the complete installation through the Safebox web page, a real browser, and a conversation with a real AI model. The logins were simulated with a script, and the tools were called directly.
+**Not tested:** filling in the forms on the Safebox web page, **Update** on the other three apps, and a conversation with a real AI model. The tools were called directly.
 
 **Risk:** Casdoor and Open WebUI are not pinned to a version. The script writes two tables of Open WebUI (`config`, `user`). If a new version changes them, the setup can stop with an error; the apps themselves keep running.
