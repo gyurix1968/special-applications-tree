@@ -13,33 +13,25 @@
             "info": "Public domain for the connection between the AI chat and Nextcloud, e.g. mcp.example.com. Install Casdoor, Nextcloud and Open WebUI first. They are connected automatically, the first time takes a few minutes"
         },
         {
-            "description": "Nextcloud public URL",
-            "key": "NEXTCLOUD_PUBLIC_URL",
-            "value": "",
-            "advanced": "true",
-            "info": "Leave empty: it is found automatically. Nextcloud URL as the browser sees it, e.g. https://nextcloud.example.com"
+            "description": "Everyone may use all AI models",
+            "key": "ALL_MODELS",
+            "value": "true,false",
+            "type": "select",
+            "info": "true: every person who logs in can chat with every AI model. false: you give access to each model in the admin settings of the chat"
         },
         {
-            "description": "Identity provider issuer URL",
-            "key": "NEXTCLOUD_PUBLIC_ISSUER_URL",
-            "value": "",
+            "description": "Name on the login button",
+            "key": "LOGIN_NAME",
+            "value": "Safebox",
             "advanced": "true",
-            "info": "Leave empty: it is found automatically. URL of the login provider, e.g. https://id.example.com"
+            "info": "The chat shows: Continue with this name. One word, without spaces"
         },
         {
-            "description": "OIDC client ID",
-            "key": "NEXTCLOUD_OIDC_CLIENT_ID",
-            "value": "",
+            "description": "Nextcloud apps to install",
+            "key": "NEXTCLOUD_APPS",
+            "value": "notes,calendar,contacts,deck",
             "advanced": "true",
-            "info": "Leave empty for the automatic connection. If you enter your own client ID here, nothing is set up automatically and all advanced fields must be filled in by hand"
-        },
-        {
-            "description": "OIDC client secret",
-            "key": "NEXTCLOUD_OIDC_CLIENT_SECRET",
-            "value": "",
-            "type": "password",
-            "advanced": "true",
-            "info": "Leave empty for the automatic connection. Only needed together with your own OIDC client ID"
+            "info": "Apps the AI can work with, separated by commas without spaces. Removing a name here does not uninstall the app"
         },
         {
             "description": "Token encryption key",
@@ -47,13 +39,6 @@
             "value": "",
             "required": "true",
             "generated": "random|32|tr"
-        },
-        {
-            "description": "MCP connection ID",
-            "key": "MCP_CONNECTION_ID",
-            "value": "nextcloud",
-            "advanced": "true",
-            "info": "Only used if you connect Open WebUI by hand"
         },
         {
             "description": "Postgres database name",
@@ -82,20 +67,6 @@
             "value": "",
             "required": "true",
             "generated": "random|sha256|20"
-        },
-        {
-            "description": "Open WebUI URL",
-            "key": "OPENWEBUI_URL",
-            "value": "",
-            "advanced": "true",
-            "info": "Leave empty: it is found automatically. Open WebUI URL, e.g. https://ai.example.com"
-        },
-        {
-            "description": "Nextcloud API URL",
-            "key": "NEXTCLOUD_HOST",
-            "value": "",
-            "advanced": "true",
-            "info": "Leave empty: the public Nextcloud URL is used. Nextcloud URL that only the MCP server uses"
         },
         {
             "description": "TLS certificate verification",

@@ -5,28 +5,7 @@
     },
     "containers": [
         {
-            "IMAGE": "alpine:latest",
-            "UPDATE": "true",
-            "NAME": "nextcloudmcp-init",
-            "NETWORK": "host",
-            "MEMORY": "64M",
-            "VOLUMES": [
-                {
-                    "SOURCE": "USER_DATA",
-                    "DEST": "/etc/user/data",
-                    "TYPE": "rw"
-                }
-            ],
-            "EXTRA": "--rm",
-            "DEPEND": "null",
-            "START_ON_BOOT": "false",
-            "ENTRYPOINT": "sh -c",
-            "CMD": "mkdir -p /etc/user/data/nextcloudmcp/db && mkdir -p /etc/user/data/nextcloudmcp/app",
-            "PRE_START": "null",
-            "POST_START": "null"
-        },
-        {
-            "IMAGE": "safebox/setup:latest",
+            "IMAGE": "registry.dev.format.hu/nextcloudmcp-setup:latest",
             "UPDATE": "true",
             "NAME": "nextcloudmcp-setup",
             "NETWORK": "host",
@@ -53,11 +32,13 @@
                     "TYPE": "rw"
                 }
             ],
+            "ENV_FILES": [
+                "/etc/user/secret/nextcloudmcp/nextcloudmcp.json"
+            ],
             "EXTRA": "--rm --detach=false",
             "DEPEND": "null",
             "START_ON_BOOT": "false",
-            "ENTRYPOINT": "sh -c",
-            "CMD": "jq -r .script[] /etc/user/config/services/setup-nextcloudmcp.json > /tmp/setup.sh && sh /tmp/setup.sh",
+            "CMD": "null",
             "PRE_START": "null",
             "POST_START": "null"
         },

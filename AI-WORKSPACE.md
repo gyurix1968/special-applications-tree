@@ -39,6 +39,16 @@ You can also add the AI provider later: in the chat, open **Admin Panel** → **
 
 **Check:** open the AI chat. The login page now has the button **Continue with Safebox**. If it is missing, see [Problems](#if-something-does-not-work).
 
+### Settings of Nextcloud MCP
+
+You do not have to change anything. To change a setting later, press **Update** on Nextcloud MCP.
+
+| Setting | Standard | Meaning |
+|---|---|---|
+| Everyone may use all AI models | `true` | `false`: you give access to each model in the admin settings of the chat |
+| Name on the login button (under `>`) | `Safebox` | The chat shows **Continue with** this name. One word, without spaces. |
+| Nextcloud apps to install (under `>`) | `notes,calendar,contacts,deck` | Separated by commas, without spaces. Removing a name does not uninstall the app. |
+
 ## First use
 
 **1. Log in.** Open the AI chat and press **Continue with Safebox**. Use the email and password that you chose for Open WebUI in step 3. The same account works in Nextcloud, with the button for **safebox** on its login page.
@@ -113,13 +123,13 @@ After you reinstalled one of the apps, press **Update** on Nextcloud MCP. This c
 
 ### How it works
 
-The service of Nextcloud MCP contains a container `nextcloudmcp-setup`. It runs before the MCP server at every Install and Update, and does this:
+The service of Nextcloud MCP contains a container `nextcloudmcp-setup`. It runs before the database and the MCP server at every Install and Update. It creates the app's data folders, and then does this:
 
 | Where | What |
 |---|---|
 | Casdoor | Creates the organization `safebox`, **one** application `safebox` for all three apps, and the first user (from the administrator fields of Open WebUI). Switches off registration in `app-built-in`. |
-| Nextcloud | Installs `user_oidc`, Notes, Calendar, Contacts and Deck. Creates the login provider `safebox`. |
-| Open WebUI | Writes the login settings to `USER_DATA/openwebui/sso/env`, adds the connector `nextcloud`, links the administrator with the first user, sets the default role to `user`, and makes all models visible to all users |
+| Nextcloud | Installs `user_oidc` and the apps from the settings (Notes, Calendar, Contacts, Deck). Creates the login provider `safebox`. |
+| Open WebUI | Writes the login settings to `USER_DATA/openwebui/sso/env`, adds the connector `nextcloud`, links the administrator with the first user, sets the default role to `user`, and makes all models visible to all users (if the setting says so) |
 | Nextcloud MCP | Fills in its own settings |
 
 ```mermaid
@@ -131,6 +141,8 @@ flowchart LR
     m -.->|"whose token is this?"| n
     n -.->|"login"| c
 ```
+
+The settings are fields in `template.json`. They are stored in the section `nextcloudmcp` of the app's secret file, and the platform passes them to the setup container as variables. The container runs the image `safebox/nextcloudmcp-setup`, built from the folder `nextcloudmcp-setup`.
 
 Two decisions make this simpler than a connection by hand:
 
@@ -145,12 +157,12 @@ The one remaining step per person, **Grant access**, creates the Nextcloud app p
 
 | File | Purpose |
 |---|---|
-| `nextcloudmcp/setup.sh` | The script. Edit this one. |
-| `nextcloudmcp/setup-nextcloudmcp.json` | Generated copy that is deployed. Run `python3 build-setup.py` after each change; `--check` tests whether it is current. |
-| `nextcloudmcp/service-nextcloudmcp.json` | `--detach=false` makes the platform wait for the setup container. If it fails, the MCP server is not started. |
+| `nextcloudmcp-setup/setup.sh` | The setup script. |
+| `nextcloudmcp-setup/Dockerfile` | Builds the image `safebox/nextcloudmcp-setup` with the script, the Docker client and `jq`. |
+| `nextcloudmcp/service-nextcloudmcp.json` | Runs that image. `--detach=false` makes the platform wait for it. |
 | `openwebui/service-openwebui.json` in `default-applications-tree` | Mounts `/sso` and loads `/sso/env` at start. This is why the login survives an Update. |
 
-**Both repositories must be published together.** With an older Open WebUI template, the setup stops before it changes anything and asks for an Update.
+**Publish in this order:** first the image, then the two app repositories. Without the image on Docker Hub, Nextcloud MCP cannot be installed or updated. With an older Open WebUI template, the setup stops before it changes anything and asks for an Update.
 
 ### What Update does not keep
 
@@ -163,11 +175,11 @@ The one remaining step per person, **Grant access**, creates the Nextcloud app p
 
 A field is only kept if its name in `template.json` is also a name in the secret file or in the environment of a service. Casdoor broke this rule with `DB_NAME`, `DB_USER` and `DB_PASSWORD`, so an Update cut it off from its database. They are now called `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`, which also repairs existing installations.
 
-### Existing connections made by hand
+### Connections made by hand
 
-If the form contains another client ID than `safebox`, the setup changes nothing. To switch to the automatic connection, empty the fields **OIDC client ID** and **OIDC client secret** and press Update.
+The form has no login settings: Nextcloud MCP's setup is the only place where the login of Nextcloud and Open WebUI is configured. Open WebUI's form has no login fields either.
 
-> **People then get new accounts** in the organization `safebox`, with a new, empty Nextcloud account. Move their files first. For existing users it is usually better to stay with the manual connection.
+> **An installation that was connected by hand** is switched to this setup at its next **Update**. Its people get new accounts in the organization `safebox`, with a new, empty Nextcloud account. Move their files first.
 
 ### Tested
 
@@ -183,9 +195,12 @@ On 2026-12-28 on the test server, with Casdoor `latest`, Open WebUI 0.14.3 and N
 | Grant access, then files, notes, calendar, boards and contacts | works |
 | Two users | each sees only their own notes and files (separate installation) |
 | Token renewal, refusal of requests without a token, no public registration | works (separate installation) |
-| Repeated run, missing app, app not ready, old template, manual connection | correct message, nothing broken (separate installation) |
+| Repeated run, missing app, app not ready, old template | correct message, nothing broken (separate installation) |
 | **Update** on Casdoor, sent as the web page sends it | all fields kept, accounts stay, login works afterwards |
+| **Update** on Nextcloud MCP with changed settings (2026-12-29) | settings take effect and are kept by the next Update, connection unchanged |
+| The setup as its own image, built on the test server (2026-12-29) | Update works with one setup container; on an empty volume it creates the data folders |
+| **Update** on Open WebUI without its own login fields, then on Nextcloud MCP (2026-12-29) | login settings come only from the setup, sign-in and tools work |
 
-**Not tested:** filling in the forms on the Safebox web page, **Update** on the other three apps, and a conversation with a real AI model. The tools were called directly.
+**Not tested:** a new installation with the image, filling in the forms on the Safebox web page, **Update** on Nextcloud, and a conversation with a real AI model. The tools were called directly.
 
 **Risk:** Casdoor and Open WebUI are not pinned to a version. The script writes two tables of Open WebUI (`config`, `user`). If a new version changes them, the setup can stop with an error; the apps themselves keep running.
