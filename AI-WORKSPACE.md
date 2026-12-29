@@ -80,6 +80,15 @@ The person can now log in to the chat and to Nextcloud, and does the steps under
 
 **When a person leaves,** disable their account in Casdoor **and** in Nextcloud.
 
+## Using Nextcloud or the chat on its own
+
+Nextcloud and Open WebUI also work without Casdoor and without Nextcloud MCP. Install only what you need; each app then has its own accounts and passwords.
+
+You can add single sign-on later: install Casdoor, then Nextcloud MCP, and add each person in Casdoor **with the same email as in the chat**.
+
+- **In the chat**, people keep their account and chats.
+- **In Nextcloud**, the old account keeps its files and its password, but single sign-on starts a **new, empty** account. Your support can move the files; the commands are in the README of `nextcloudmcp-setup`.
+
 ## Good to know
 
 - **The AI can change and delete things,** not only read them. Check what it wants to do before you agree. Deleted files are in the Nextcloud trash.
@@ -129,7 +138,7 @@ The service of Nextcloud MCP contains a container `nextcloudmcp-setup`. It runs 
 |---|---|
 | Casdoor | Creates the organization `safebox`, **one** application `safebox` for all three apps, and the first user (from the administrator fields of Open WebUI). Switches off registration in `app-built-in`. |
 | Nextcloud | Installs `user_oidc` and the apps from the settings (Notes, Calendar, Contacts, Deck). Creates the login provider `safebox`. |
-| Open WebUI | Writes the login settings to `USER_DATA/openwebui/sso/env`, adds the connector `nextcloud`, links the administrator with the first user, sets the default role to `user`, and makes all models visible to all users (if the setting says so) |
+| Open WebUI | Writes the login settings to `USER_DATA/openwebui/sso/env`, adds the connector `nextcloud`, matches existing accounts by email, links the administrator with the first user, sets the default role to `user`, and makes all models visible to all users (if the setting says so) |
 | Nextcloud MCP | Fills in its own settings |
 
 ```mermaid
@@ -177,7 +186,7 @@ A field is only kept if its name in `template.json` is also a name in the secret
 
 ### Connections made by hand
 
-The form has no login settings: Nextcloud MCP's setup is the only place where the login of Nextcloud and Open WebUI is configured. Open WebUI's form has no login fields either.
+Nextcloud MCP's form has no login settings. Open WebUI keeps its own OIDC fields, so it works without Nextcloud MCP. If they are filled in, that login stays: Nextcloud MCP's setup stops and changes nothing.
 
 > **An installation that was connected by hand** is switched to this setup at its next **Update**. Its people get new accounts in the organization `safebox`, with a new, empty Nextcloud account. Move their files first.
 
@@ -200,6 +209,7 @@ On 2026-12-28 on the test server, with Casdoor `latest`, Open WebUI 0.14.3 and N
 | **Update** on Nextcloud MCP with changed settings (2026-12-29) | settings take effect and are kept by the next Update, connection unchanged |
 | The setup as its own image, built on the test server (2026-12-29) | Update works with one setup container; on an empty volume it creates the data folders |
 | **Update** on Open WebUI without its own login fields, then on Nextcloud MCP (2026-12-29) | login settings come only from the setup, sign-in and tools work |
+| Chat without single sign-on, then switched on again, with a local user created in between (2026-12-29) | password login without it; afterwards the same chat account; Nextcloud files stay with the old account and can be moved |
 
 **Not tested:** a new installation with the image, filling in the forms on the Safebox web page, **Update** on Nextcloud, and a conversation with a real AI model. The tools were called directly.
 
